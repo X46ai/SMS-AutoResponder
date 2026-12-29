@@ -60,11 +60,11 @@ public final class Suite extends Instrumentation {
                   throw new AssertionError("Dashboard");
                 android.view.ViewGroup tabs = a.findViewById(R.id.nav);
                 if (tabs.getChildCount() != 4) throw new AssertionError("Navigation");
-                for (int i : new int[] {1, 2, 3, 0}) {
-                  tabs.getChildAt(i).performClick();
-                  if (!tabs.getChildAt(i).isSelected()
+                for (int tabIndex : new int[] {1, 2, 3, 0}) {
+                  tabs.getChildAt(tabIndex).performClick();
+                  if (!tabs.getChildAt(tabIndex).isSelected()
                       || (a.findViewById(R.id.create).getVisibility() == android.view.View.VISIBLE)
-                          != (i == 1)) throw new AssertionError("Tab " + i);
+                          != (tabIndex == 1)) throw new AssertionError("Tab " + tabIndex);
                 }
                 tabs.getChildAt(1).performClick();
                 a.findViewById(R.id.create).performClick();
