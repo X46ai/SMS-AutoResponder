@@ -17,6 +17,10 @@
     <string name="send_to">Stuur ‘%1$s’ naar %2$s</string>
     <string name="is_active">Actief</string>
     <string name="is_idle">Inactief</string>
-    <string name="rule_menu">Regelopties</string>
-    <string name="stats_help">Vandaag en Deze maand tellen vanaf de update naar 1.1. De wachtrij toont openstaande berichten op aanmaakdatum.</string>
+    <string name="tools">Hulpmiddelen</string>
+    <string name="limits">Verzendlimieten</string>
+    <string name="files">Gegevens en back-ups</string>
+    <string name="drag">Sleep om te verplaatsen</string>
+    <string name="general">Algemeen</string>
+    <string name="delivery">Verzending</string>
 </resources>

@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 1.2.0-beta.1
+
+- Dashboard op basis van het logboek, één wachtrijcijfer en een eigen filter voor ontvangen sms-berichten.
+- Vernieuwde schermen voor Meer, instellingen en regelbeheer. Instellingen worden direct toegepast.
+- Sleep regelkaarten om de prioriteit te wijzigen. Dupliceren en verwijderen staan in de editor.
+- Wissel met één tik van thema. Direct Boot behoudt de automatiseringsstatus en wachtrij.
+
 ## 1.1.0
 
 - Nieuw dashboard met periodekeuze, recente activiteit en vier navigatietabs.

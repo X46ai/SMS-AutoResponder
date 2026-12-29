@@ -5,6 +5,7 @@ import static org.smsautomation.app.R.drawable.*;
 import static org.smsautomation.app.R.string.*;
 
 import android.database.Cursor;
+import android.view.*;
 import android.widget.*;
 import org.smsautomation.app.R;
 import org.smsautomation.app.backup.Codec;
@@ -45,7 +46,7 @@ abstract class Rules extends Panels {
   void openRule(long id, boolean copy) {
     editing = id;
     duplicateMode = copy;
-    go(id == 0 ? new_rule : edit);
+    go(id == 0 || copy ? new_rule : edit);
   }
 
   void listRules() {
@@ -74,7 +75,15 @@ abstract class Rules extends Panels {
         LinearLayout panel = box;
         LinearLayout header = row();
         TextView nameView = label(header, r.name(), 18, ink, true, true);
-        nameView.setCompoundDrawablesRelative(glyph(ic_bubble, accent, 24), null, null, null);
+        if (!byName) draggable(panel, header, id, offset + c.getPosition());
+        if (!r.active()) {
+          android.graphics.ColorMatrix matrix = new android.graphics.ColorMatrix();
+          matrix.setSaturation(0);
+          android.graphics.Paint gray = new android.graphics.Paint();
+          gray.setColorFilter(new android.graphics.ColorMatrixColorFilter(matrix));
+          panel.setLayerType(View.LAYER_TYPE_HARDWARE, gray);
+          panel.setAlpha(.8f);
+        }
         Switch enabledBox = new Switch(this);
         enabledBox.setMinHeight(dp(48));
         enabledBox.setChecked(r.active());
@@ -91,6 +100,8 @@ abstract class Rules extends Panels {
         TextView lastView =
             label(footer, time(c.getLong(3)) + " · " + c.getLong(2) + "×", 12, muted, false, true);
         lastView.setCompoundDrawablesRelative(glyph(ic_clock, muted, 16), null, null, null);
+        lastView.setContentDescription(
+            t(last_run) + " " + time(c.getLong(3)) + " · " + t(runs) + " " + c.getLong(2));
         label(
             footer,
             t(r.active() ? is_active : is_idle),
@@ -98,23 +109,7 @@ abstract class Rules extends Panels {
             r.active() ? accent : muted,
             true,
             false);
-        ImageButton menu = new ImageButton(this, null, android.R.attr.borderlessButtonStyle);
-        menu.setImageDrawable(glyph(ic_dots, ink, 24));
-        menu.setContentDescription(t(rule_menu) + " · " + r.name());
-        footer.addView(menu, dp(48), dp(48));
         panel.setOnClickListener(v -> openRule(id, false));
-        LinearLayout options = row();
-        options.setOrientation(LinearLayout.VERTICAL);
-        options.setVisibility(android.view.View.GONE);
-        menu.setOnClickListener(
-            v ->
-                options.setVisibility(
-                    options.getVisibility() == android.view.View.GONE
-                        ? android.view.View.VISIBLE
-                        : android.view.View.GONE));
-        box = options;
-        line(priority, r.priority());
-        line(runs, c.getLong(2));
         enabledBox.setOnClickListener(
             v ->
                 safe(
@@ -126,25 +121,6 @@ abstract class Rules extends Panels {
                       }
                       persist(id, r.changed(!r.active(), r.priority()));
                     }));
-        button(edit, () -> openRule(id, false));
-        button(duplicate, () -> openRule(id, true));
-        if (!byName) {
-          button(up, () -> moveRule(id, -1));
-          button(down, () -> moveRule(id, 1));
-        }
-        button(
-            delete,
-            () ->
-                confirm(
-                    t(delete) + " · " + r.name() + "?\n" + t(change),
-                    () -> {
-                      s.tx(
-                          () -> {
-                            s.cancelRule(id);
-                            s.sql("DELETE FROM rules WHERE id=?", id);
-                          });
-                      go(rules);
-                    }));
       }
     }
     box = page;
@@ -152,14 +128,80 @@ abstract class Rules extends Panels {
     page.addView(new android.widget.Space(this), -1, dp(80));
   }
 
-  void moveRule(long id, int delta) {
+  private void draggable(LinearLayout panel, LinearLayout header, long id, int index) {
+    ImageView grip = new ImageView(this);
+    grip.setImageDrawable(glyph(ic_grip, muted, 22));
+    grip.setContentDescription(t(drag));
+    header.addView(grip, 0, new LinearLayout.LayoutParams(dp(36), dp(48)));
+    panel.setAccessibilityDelegate(
+        new View.AccessibilityDelegate() {
+          @Override
+          public void onInitializeAccessibilityNodeInfo(
+              View v, android.view.accessibility.AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(v, info);
+            if (index > 0)
+              info.addAction(
+                  new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(
+                      up, t(up)));
+            info.addAction(
+                new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(
+                    down, t(down)));
+          }
+
+          @Override
+          public boolean performAccessibilityAction(View v, int action, android.os.Bundle args) {
+            if (action == up || action == down) {
+              safe(() -> moveRule(id, index + (action == up ? -1 : 1)));
+              return true;
+            }
+            return super.performAccessibilityAction(v, action, args);
+          }
+        });
+    panel.setOnLongClickListener(
+        v ->
+            v.startDragAndDrop(
+                android.content.ClipData.newPlainText("", ""),
+                new View.DragShadowBuilder(header),
+                Long.valueOf(id),
+                0));
+    panel.setOnDragListener(
+        (v, e) -> {
+          if (!(e.getLocalState() instanceof Long source)) return false;
+          switch (e.getAction()) {
+            case DragEvent.ACTION_DRAG_ENTERED:
+              if (source != id) v.setForeground(rounded(mint, 14));
+              break;
+            case DragEvent.ACTION_DRAG_LOCATION:
+              if (v.getForeground() != null) v.getForeground().setAlpha(100);
+              int[] pos = new int[2];
+              v.getLocationOnScreen(pos);
+              ScrollView scroll = findViewById(R.id.scroll);
+              int y = pos[1] + (int) e.getY();
+              scroll.getLocationOnScreen(pos);
+              if (y < pos[1] + dp(60)) scroll.scrollBy(0, -dp(12));
+              if (y > pos[1] + scroll.getHeight() - dp(60)) scroll.scrollBy(0, dp(12));
+              break;
+            case DragEvent.ACTION_DROP:
+              if (source != id) panel.post(() -> safe(() -> moveRule(source, index)));
+              break;
+            case DragEvent.ACTION_DRAG_EXITED:
+            case DragEvent.ACTION_DRAG_ENDED:
+              v.setForeground(null);
+              break;
+          }
+          return true;
+        });
+  }
+
+  void moveRule(long id, int target) {
     java.util.List<Long> ids = new java.util.ArrayList<>();
     try (Cursor c = s.rows("SELECT id FROM rules ORDER BY priority,id")) {
       while (c.moveToNext()) ids.add(c.getLong(0));
     }
     int index = ids.indexOf(id);
-    if (index + delta < 0 || index + delta >= ids.size()) return;
-    java.util.Collections.swap(ids, index, index + delta);
+    if (index < 0 || target < 0 || target >= ids.size()) return;
+    ids.remove(index);
+    ids.add(target, id);
     s.tx(
         () -> {
           for (int i = 0; i < ids.size(); i++) {
@@ -197,19 +239,19 @@ abstract class Rules extends Panels {
             ? null
             : Codec.rule(s.one("SELECT data FROM " + s.ruleList() + " WHERE id=?", editing));
     long id = duplicateMode ? 0 : editing;
-    card();
-    if (id != 0) text(t(change));
+    section(general, ic_tree);
     EditText title = field(name, r == null ? "" : r.name());
     CheckBox live = check(enabled, r != null && !duplicateMode && r.active());
     EditText order =
         field(
             priority,
             r == null ? s.count("SELECT coalesce(max(priority),-1)+1 FROM rules") : r.priority());
+    section(if_label, ic_search);
     EditText term = field(query, r == null ? "" : r.query());
     Spinner mode = select(method, array(R.array.methods), r == null ? o.mode() : r.mode());
     CheckBox exact = check(sensitive, r == null ? o.sensitive() : r.sensitive());
     EditText from = field(sender, r == null ? "" : r.sender());
-    card();
+    section(then_label, ic_plane);
     EditText dest = field(number, r == null ? "" : r.number());
     EditText msg = field(body, r == null ? "" : r.body());
     Sims subscription = new Sims(r == null ? o.sim() : r.sim());
@@ -223,6 +265,7 @@ abstract class Rules extends Panels {
                         + radio.estimate(subscription.id(), msg.getText().toString()))
                 .setPositiveButton(android.R.string.ok, null)
                 .show());
+    section(delivery, ic_clock);
     EditText delay = field(cooldown, r == null ? o.cooldown() : r.cooldown());
     button(
         save,
@@ -268,10 +311,27 @@ abstract class Rules extends Panels {
           if (candidate.premium()) confirm(phone + "\n" + t(premium), verify);
           else verify.run();
         });
+    if (id != 0) {
+      card();
+      button(duplicate, () -> openRule(id, true));
+      button(
+          delete,
+          () ->
+              confirm(
+                  t(delete) + " · " + r.name() + "?\n" + t(change),
+                  () -> {
+                    s.tx(
+                        () -> {
+                          s.cancelRule(id);
+                          s.sql("DELETE FROM rules WHERE id=?", id);
+                        });
+                    go(rules);
+                  }));
+    }
   }
 
   void simulate() {
-    card();
+    section(test, ic_plane);
     text(t(simulation));
     EditText from = field(sender, ""), msg = field(incoming, "");
     EditText simulated = field(simulated_sim, "");

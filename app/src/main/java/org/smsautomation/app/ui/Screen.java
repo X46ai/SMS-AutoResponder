@@ -88,6 +88,7 @@ abstract class Screen extends Activity {
         return array(R.array.decisions)[Engine.Decision.valueOf(name).ordinal()];
       } catch (IllegalArgumentException ignored) {
         return switch (name) {
+          case "RECEIVED" -> t(R.string.inbound);
           case "match" -> array(R.array.decisions)[0];
           case "error" -> t(R.string.failed);
           case "TIMEOUT" -> array(R.array.errors)[0];

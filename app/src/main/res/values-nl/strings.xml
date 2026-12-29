@@ -17,7 +17,6 @@
     <string name="off">Uit</string>
     <string name="active">Actieve regels</string>
     <string name="inactive">Inactieve regels</string>
-    <string name="relevant">Relevante berichten</string>
     <string name="actions">Gestarte acties</string>
     <string name="last">Laatste activiteit</string>
     <string name="new_rule">Regel toevoegen</string>
@@ -62,7 +61,7 @@
     <string name="first">Alleen eerste passende regel</string>
     <string name="auto_retry">Veilige tijdelijke fouten opnieuw proberen</string>
     <string name="attempts">Maximumaantal pogingen (1–10)</string>
-    <string name="delays">Minuten tussen pogingen, met komma’s</string>
+    <string name="delays">Wachttijd vóór poging %1$d (min)</string>
     <string name="minute">Segmenten per minuut (1–60)</string>
     <string name="hour">Segmenten per uur (maximaal 500)</string>
     <string name="day">Segmenten per 24 uur (maximaal 2000)</string>
@@ -73,7 +72,7 @@
     <string name="theme">Thema</string>
     <string name="defaults">Standaard voor nieuwe regels</string>
     <string name="direct">Verwerken vóór eerste ontgrendeling</string>
-    <string name="direct_info">Schakel automatisering eerst uit. Actieve regels, nummers, teksten, wachtende acties en veiligheidstellers worden vóór ontgrendeling beschikbaar. Android kan sms alsnog uitstellen. Wisselen herstart dit scherm.</string>
+    <string name="direct_info">Actieve regels, nummers, uitgaande teksten en wachtende berichten worden vóór ontgrendeling beschikbaar. Android kan de ontvangst nog uitstellen.</string>
     <string name="clear">Logboek wissen</string>
     <string name="erase">Alle appgegevens wissen</string>
     <string name="export_rules">JSON exporteren</string>
@@ -108,7 +107,6 @@
     <string name="no_rules">Maak een eerste regel om te beginnen.</string>
     <string name="retry_count">Pogingen</string>
     <string name="back">Terug</string>
-    <string name="saved">Opgeslagen</string>
     <string name="change">Bewerken of uitschakelen annuleert wachtende berichten van deze regel.</string>
     <string-array name="methods">
         <item>Bevat</item>
@@ -157,6 +155,7 @@
         <item>Herhalingen</item>
         <item>Onzeker</item>
         <item>Inhoud</item>
+        <item>@string/inbound</item>
     </string-array>
     <string-array name="errors">
         <item>Geen verzendbevestiging</item>
@@ -164,4 +163,5 @@
         <item>Aflevering mislukt</item>
     </string-array>
     <string name="simulated_sim">Beschikbare SIM-ID simuleren (optioneel)</string>
+    <string name="theme_value">%1$s · %2$s</string>
 </resources>

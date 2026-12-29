@@ -17,6 +17,10 @@
     <string name="send_to">Send “%1$s” to %2$s</string>
     <string name="is_active">Active</string>
     <string name="is_idle">Inactive</string>
-    <string name="rule_menu">Rule options</string>
-    <string name="stats_help">Today and this month count from the 1.1 update. Queue shows pending messages by creation date.</string>
+    <string name="tools">Tools</string>
+    <string name="limits">Sending limits</string>
+    <string name="files">Data and backups</string>
+    <string name="drag">Drag to reorder</string>
+    <string name="general">General</string>
+    <string name="delivery">Sending</string>
 </resources>

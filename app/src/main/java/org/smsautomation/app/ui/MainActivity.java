@@ -21,15 +21,17 @@ import org.smsautomation.app.engine.*;
 import org.smsautomation.app.queue.*;
 
 public final class MainActivity extends Rules {
+  private final ArrayList<Integer> trail = new ArrayList<>();
   private int screen = app_name, filterIndex;
   private static final String[] FILTERS = {
-    "", "match", "SENT", "FAILED", "BLOCKED", "RETRY", "UNCERTAIN", "content"
+    "", "match", "SENT", "FAILED", "BLOCKED", "RETRY", "UNCERTAIN", "content", "RECEIVED"
   };
 
   @Override
   public void onCreate(Bundle b) {
     super.onCreate(b);
     if (b != null) {
+      trail.addAll(b.getIntegerArrayList("trail"));
       screen = b.getInt("screen");
       editing = b.getLong("id");
       duplicateMode = b.getBoolean("copy");
@@ -54,12 +56,13 @@ public final class MainActivity extends Rules {
   @Override
   public void onResume() {
     super.onResume();
-    if (screen == app_name && s != null) render();
+    if ((screen == app_name || screen == log || screen == queue) && s != null) render();
   }
 
   @Override
   public void onSaveInstanceState(Bundle b) {
     super.onSaveInstanceState(b);
+    b.putIntegerArrayList("trail", new ArrayList<>(trail));
     b.putInt("screen", screen);
     b.putLong("id", editing);
     b.putBoolean("copy", duplicateMode);
@@ -78,11 +81,17 @@ public final class MainActivity extends Rules {
 
   private void backPage() {
     if (screen == app_name) finish();
-    else go(screen == edit || screen == new_rule ? rules : app_name);
+    else {
+      screen = trail.isEmpty() ? app_name : trail.remove(trail.size() - 1);
+      offset = 0;
+      render();
+    }
   }
 
   @Override
   void go(int id) {
+    if (id == rules || id == more || id == log || id == app_name) trail.clear();
+    else if (id != screen && !(screen == edit && id == new_rule)) trail.add(screen);
     screen = id;
     offset = 0;
     render();
@@ -109,10 +118,11 @@ public final class MainActivity extends Rules {
           else if (screen == log) history();
           else if (screen == diagnostics) systemInfo();
           else if (screen == about) {
-            card();
-            heading(t(app_name));
+            section(app_name, ic_bubble);
             line(version, appVersion());
+            card();
             text(t(privacy));
+            card();
             text(t(risk));
           } else dashboard();
           ((ScrollView) findViewById(R.id.scroll)).scrollTo(0, 0);
@@ -148,10 +158,10 @@ public final class MainActivity extends Rules {
       int count = (int) s.count("SELECT count(*) FROM rules WHERE active=1");
       master.setText(getResources().getQuantityString(R.plurals.rule_count, count, state, count));
       master.setTextSize(16);
-      master.setTextColor(getColor(s.enabled() ? accent : ink));
+      master.setTextColor(getColor(s.enabled() ? accent : danger));
       master.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
       master.setCompoundDrawablesRelative(
-          glyph(s.enabled() ? ic_tick : ic_warn, s.enabled() ? accent : muted, 24),
+          glyph(s.enabled() ? ic_tick : ic_warn, s.enabled() ? accent : danger, 24),
           null,
           null,
           null);
@@ -191,7 +201,7 @@ public final class MainActivity extends Rules {
 
   private void dashboard() {
     card();
-    box.setBackground(rounded(s.enabled() ? mint : surface, 16));
+    box.setBackground(rounded(s.enabled() ? mint : rose, 16));
     LinearLayout parent = box;
     box = row();
     toggle();
@@ -220,7 +230,7 @@ public final class MainActivity extends Rules {
     java.time.ZoneId zone = java.time.ZoneId.systemDefault();
     long start = date.atStartOfDay(zone).toInstant().toEpochMilli();
     long firstDay = date.withDayOfMonth(1).atStartOfDay(zone).toInstant().toEpochMilli();
-    String[] keys = {"relevant", "SENT", "", "FAILED"};
+    String[] keys = {"RECEIVED", "SENT", "", "FAILED"};
     int[] titles = {inbound, outbound, queue, failures};
     int[] icons = {ic_mail, ic_plane, ic_clock, ic_warn};
     int[] colors = {ink, accent, blue, danger};
@@ -231,9 +241,8 @@ public final class MainActivity extends Rules {
     for (int i = 0; i < 4; i++) {
       if (i % 2 == 0 || compact) pair = row();
       String k = keys[i];
-      long a = i == 2 ? waiting(start) : s.period(k, date, false);
-      long b =
-          i == 2 ? waiting(monthly ? firstDay : 0) : monthly ? s.period(k, date, true) : s.stat(k);
+      long a = i == 2 ? waiting() : s.logged(k, start);
+      long b = i == 2 ? 0 : s.logged(k, monthly ? firstDay : 0);
       LinearLayout tile = new LinearLayout(this);
       LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
       lp.setMargins(dp(3), dp(4), dp(3), dp(4));
@@ -253,10 +262,10 @@ public final class MainActivity extends Rules {
       numbers.setSpan(
           new android.text.style.ForegroundColorSpan(getColor(muted)), split, numbers.length(), 0);
       TextView count = label(column, "", 22, ink, true, false);
-      count.setText(numbers);
+      count.setText(i == 2 ? Long.toString(a) : numbers);
       count.setPadding(dp(5), 0, 0, dp(4));
       int target = i == 2 ? queue : log;
-      int filter = i == 3 ? 3 : i == 1 ? 2 : 0;
+      int filter = i == 3 ? 3 : i == 1 ? 2 : 8;
       tile.setOnClickListener(
           v -> {
             filterIndex = filter;
@@ -289,10 +298,17 @@ public final class MainActivity extends Rules {
                 || kind.equals("error")
                 || kind.equals("UNCERTAIN");
         LinearLayout l = row();
-        TextView entry = label(l, c.getString(2) + "\n" + status(kind), 16, ink, false, true);
+        TextView entry =
+            label(
+                l,
+                c.getString(2).isEmpty() ? status(kind) : c.getString(2) + "\n" + status(kind),
+                16,
+                ink,
+                false,
+                true);
         entry.setCompoundDrawablesRelative(
             glyph(
-                success ? ic_tick : issue ? ic_warn : ic_clock,
+                success ? ic_tick : issue ? ic_warn : kind.equals("RECEIVED") ? ic_mail : ic_clock,
                 success ? accent : issue ? danger : muted,
                 22),
             null,
@@ -312,40 +328,32 @@ public final class MainActivity extends Rules {
     }
   }
 
-  private long waiting(long since) {
-    return s.count(
-        "SELECT count(*) FROM outbox WHERE status IN ('QUEUED','RETRY','REQUESTED') AND created>=?",
-        since);
+  private long waiting() {
+    return s.count("SELECT count(*) FROM outbox WHERE status IN ('QUEUED','RETRY','REQUESTED')");
   }
 
   private void extras() {
-    card();
-    for (int id : new int[] {test, queue, settings, diagnostics, about}) button(id, () -> go(id));
-    card();
-    line(permissions, t(radio.allowed() ? available : missing));
-    line(active, s.count("SELECT count(*) FROM rules WHERE active=1"));
-    line(inactive, s.count("SELECT count(*) FROM rules WHERE active=0"));
-    line(relevant, s.stat("relevant"));
-    line(actions, s.stat("actions"));
-    for (String k : new String[] {"SENT", "FAILED", "BLOCKED"}) text(status(k) + "   " + s.stat(k));
-    line(last, time(s.stat("activity")));
-    text(t(stats_help));
-    button(refresh, this::render);
+    section(tools, ic_tree);
+    link(test, ic_plane);
+    link(queue, ic_clock);
+    section(app_name, ic_bubble);
+    link(settings, ic_gear);
+    link(diagnostics, ic_search);
+    link(about, ic_info);
   }
 
   private void systemInfo() {
-    card();
+    section(diagnostics, ic_info);
     line(platform, Build.VERSION.RELEASE + " / " + Build.VERSION.SDK_INT);
     line(version, appVersion());
-    for (String p :
-        new String[] {
-          Manifest.permission.RECEIVE_SMS,
-          Manifest.permission.SEND_SMS,
-          Manifest.permission.READ_PHONE_STATE
-        })
-      text(p.substring(p.lastIndexOf('.') + 1) + " · " + t(radio.has(p) ? available : missing));
+    section(permissions, ic_tick);
+    line(inbound, t(radio.has(Manifest.permission.RECEIVE_SMS) ? available : missing));
+    line(outbound, t(radio.has(Manifest.permission.SEND_SMS) ? available : missing));
+    line(sim, t(radio.has(Manifest.permission.READ_PHONE_STATE) ? available : missing));
     line(automation, yes(s.enabled()));
     line(active, s.count("SELECT count(*) FROM rules WHERE active=1"));
+    line(inactive, s.count("SELECT count(*) FROM rules WHERE active=0"));
+    section(sim, ic_bubble);
     line(support, t(radio.supported() ? available : restriction));
     line(sim, radio.sims().isEmpty() ? t(unknown) : radio.sims().values());
     int sub = radio.resolve(-1);
@@ -357,7 +365,11 @@ public final class MainActivity extends Rules {
                 .isIgnoringBatteryOptimizations(getPackageName())));
     line(direct, yes(Store.direct(this)));
     line(unlocked, yes(Store.unlocked(this)));
-    card();
+    section(recent, ic_clock);
+    line(
+        actions,
+        s.count("SELECT count(*) FROM " + s.history() + " WHERE kind='REQUESTED' AND attempt=1"));
+    line(last, time(s.count("SELECT coalesce(max(ts),0) FROM " + s.history())));
     line(received, time(s.stat("received")));
     line(last_run, time(s.stat("executed")));
     line(requested, time(s.stat("requested")));
@@ -377,9 +389,58 @@ public final class MainActivity extends Rules {
     button(refresh, this::render);
   }
 
+  private void redrawSettings() {
+    ScrollView view = findViewById(R.id.scroll);
+    int position = view.getScrollY();
+    render();
+    view.post(() -> view.scrollTo(0, position));
+  }
+
+  private void setting(int id, int value, int min, int max, java.util.function.IntConsumer update) {
+    setting(t(id), value, min, max, update);
+  }
+
+  private void setting(
+      String label, int value, int min, int max, java.util.function.IntConsumer update) {
+    LinearLayout l = row();
+    label(l, label, 15, ink, false, true);
+    TextView display = label(l, Integer.toString(value), 16, accent, true, false);
+    display.setBackground(rounded(mint, 10));
+    l.setMinimumHeight(dp(56));
+    l.setOnClickListener(
+        v -> {
+          NumberPicker picker = new NumberPicker(this);
+          picker.setMinValue(min);
+          picker.setMaxValue(max);
+          picker.setWrapSelectorWheel(false);
+          picker.setValue(value);
+          AlertDialog dialog =
+              new AlertDialog.Builder(this)
+                  .setTitle(label)
+                  .setView(picker)
+                  .setPositiveButton(
+                      android.R.string.ok,
+                      (d, i) -> {
+                        picker.clearFocus();
+                        safe(() -> update.accept(picker.getValue()));
+                      })
+                  .setNegativeButton(android.R.string.cancel, null)
+                  .create();
+          dialog.show();
+        });
+  }
+
   private void preferences() {
-    card();
+    section(general, ic_gear);
     toggle();
+    CheckBox firstBox = check(first, o.first());
+    int themeIndex = prefs.getInt("theme", 0);
+    Button themeButton = button(theme, () -> setMode((themeIndex + 1) % 3));
+    themeButton.setText(getString(theme_value, t(theme), array(R.array.themes)[themeIndex]));
+    section(defaults, ic_tree);
+    Spinner methodInput = select(method, array(R.array.methods), o.mode());
+    CheckBox exact = check(sensitive, o.sensitive());
+    Sims subs = new Sims(o.sim());
     if (!radio.has(Manifest.permission.READ_PHONE_STATE))
       button(
           phone,
@@ -388,63 +449,159 @@ public final class MainActivity extends Rules {
                   t(phone_info),
                   () ->
                       requestPermissions(new String[] {Manifest.permission.READ_PHONE_STATE}, 2)));
-    CheckBox firstBox = check(first, o.first());
-    heading(t(defaults));
-    Spinner methodInput = select(method, array(R.array.methods), o.mode());
-    CheckBox exact = check(sensitive, o.sensitive());
-    Sims subs = new Sims(o.sim());
-    EditText wait = field(cooldown, o.cooldown());
-    card();
-    CheckBox retryBox = check(auto_retry, o.retry());
-    EditText max = field(attempts, o.attempts()), interval = field(delays, o.delays());
-    EditText m = field(minute, o.minute()), h = field(hour, o.hour()), d = field(day, o.day());
-    card();
-    CheckBox enabledLog = check(logging, o.logging()), full = check(content, o.content());
-    EditText age = field(days, o.retention()), size = field(records, o.records());
-    Spinner colors = select(theme, array(R.array.themes), prefs.getInt("theme", 0));
-    button(
-        save,
+    int[] n = {
+      o.cooldown(), o.attempts(), o.minute(), o.hour(), o.day(), o.retention(), o.records()
+    };
+    int[] intervals = new int[9];
+    String[] original = o.delays().split(",");
+    for (int i = 0; i < intervals.length; i++)
+      intervals[i] = Integer.parseInt(original[Math.min(i, original.length - 1)].trim());
+
+    CheckBox retryBox = new CheckBox(this),
+        enabledLog = new CheckBox(this),
+        full = new CheckBox(this);
+    Runnable apply =
         () -> {
-          Options changed =
-              new Options(
-                  firstBox.isChecked(),
-                  methodInput.getSelectedItemPosition(),
-                  exact.isChecked(),
-                  subs.id(),
-                  number(wait),
-                  retryBox.isChecked(),
-                  number(max),
-                  interval.getText().toString(),
-                  number(m),
-                  number(h),
-                  number(d),
-                  enabledLog.isChecked(),
-                  full.isChecked(),
-                  number(age),
-                  number(size));
-          s.set(changed);
-          if (getDatabasePath("transcript.db").exists()) {
-            try (SQLiteDatabase db = ContentLog.open(this)) {
-              ContentLog.prune(db, changed);
+          try {
+            StringJoiner times = new StringJoiner(",");
+            for (int i = 0; i < Math.max(original.length, n[1] - 1); i++)
+              times.add(String.valueOf(intervals[i]));
+            Options changed =
+                new Options(
+                    firstBox.isChecked(),
+                    methodInput.getSelectedItemPosition(),
+                    exact.isChecked(),
+                    subs.id(),
+                    n[0],
+                    retryBox.isChecked(),
+                    n[1],
+                    times.toString(),
+                    n[2],
+                    n[3],
+                    n[4],
+                    enabledLog.isChecked(),
+                    full.isChecked(),
+                    n[5],
+                    n[6]);
+            s.tx(
+                () -> {
+                  s.set(changed);
+                  if (o.retry() && !changed.retry())
+                    s.sql("UPDATE outbox SET status='CANCELLED',body=NULL WHERE status='RETRY'");
+                });
+            if (getDatabasePath("transcript.db").exists()) {
+              try (SQLiteDatabase db = ContentLog.open(this)) {
+                ContentLog.prune(db, changed);
+              }
             }
+          } finally {
+            redrawSettings();
           }
-          if (!changed.retry())
-            s.sql("UPDATE outbox SET status='CANCELLED',body=NULL WHERE status='RETRY'");
-          prefs.edit().putInt("theme", colors.getSelectedItemPosition()).apply();
-          toast(saved);
-          recreate();
+        };
+    setting(
+        cooldown,
+        n[0],
+        0,
+        2592000,
+        v -> {
+          n[0] = v;
+          apply.run();
         });
-    card();
+    section(delivery, ic_plane);
+    option(retryBox, auto_retry, o.retry());
+    if (o.retry()) {
+      setting(
+          attempts,
+          n[1],
+          1,
+          10,
+          v -> {
+            n[1] = v;
+            apply.run();
+          });
+      for (int i = 0; i < n[1] - 1; i++) {
+        int index = i;
+        setting(
+            getString(delays, i + 2),
+            intervals[i],
+            1,
+            1440,
+            v -> {
+              intervals[index] = v;
+              apply.run();
+            });
+      }
+    }
+    section(limits, ic_clock);
+    setting(
+        minute,
+        n[2],
+        1,
+        Math.min(60, n[3]),
+        v -> {
+          n[2] = v;
+          apply.run();
+        });
+    setting(
+        hour,
+        n[3],
+        n[2],
+        Math.min(500, n[4]),
+        v -> {
+          n[3] = v;
+          apply.run();
+        });
+    setting(
+        day,
+        n[4],
+        n[3],
+        2000,
+        v -> {
+          n[4] = v;
+          apply.run();
+        });
+    section(log, ic_book);
+    option(enabledLog, logging, o.logging());
+    option(full, content, o.content());
+    full.setEnabled(o.logging());
+    setting(
+        days,
+        n[5],
+        1,
+        365,
+        v -> {
+          n[5] = v;
+          apply.run();
+        });
+    setting(
+        records,
+        n[6],
+        1,
+        100000,
+        v -> {
+          n[6] = v;
+          apply.run();
+        });
+    for (CheckBox cb : new CheckBox[] {firstBox, exact, retryBox, enabledLog, full})
+      cb.setOnClickListener(v -> safe(apply));
+    watch(methodInput, apply);
+    watch(subs.input, apply);
+    section(files, ic_bubble);
     CheckBox boot = check(direct, Store.direct(this));
     boot.setOnClickListener(
         v -> {
-          boot.setChecked(Store.direct(this));
-          confirm(
-              t(direct_info),
+          boolean early = boot.isChecked();
+          boot.setChecked(!early);
+          Runnable move =
               () -> {
-                Store.move(this, !Store.direct(this));
-                render();
-              });
+                try {
+                  Store.move(this, early);
+                } finally {
+                  redrawSettings();
+                }
+              };
+          if (early) confirm(t(direct_info), move);
+          else safe(move);
         });
     button(export_rules, () -> exportFile(false));
     button(export_log, () -> exportFile(true));
@@ -513,8 +670,31 @@ public final class MainActivity extends Rules {
 
   private void reviewImport(Codec.Import source) {
     if (isFinishing() || isDestroyed()) return;
-    StringBuilder message =
-        new StringBuilder(t(review)).append("\n").append(Codec.encode(source.options()));
+    Options config = source.options();
+    StringBuilder message = new StringBuilder(t(review));
+    message
+        .append("\n\n")
+        .append(t(limits))
+        .append("\n")
+        .append(t(minute))
+        .append(" · ")
+        .append(config.minute())
+        .append("\n")
+        .append(t(hour))
+        .append(" · ")
+        .append(config.hour())
+        .append("\n")
+        .append(t(day))
+        .append(" · ")
+        .append(config.day())
+        .append("\n")
+        .append(t(logging))
+        .append(" · ")
+        .append(yes(config.logging()))
+        .append("\n")
+        .append(t(content))
+        .append(" · ")
+        .append(yes(config.content()));
     for (Rule r : source.rules())
       message
           .append("\n\n")
@@ -562,7 +742,8 @@ public final class MainActivity extends Rules {
   }
 
   private void messages() {
-    card();
+    section(queue, ic_clock);
+    line(pending, waiting());
     button(refresh, this::render);
     String where =
         " FROM "
@@ -607,13 +788,14 @@ public final class MainActivity extends Rules {
   }
 
   private void history() {
-    card();
+    section(log, ic_book);
     Spinner choice = select(filter, array(R.array.filters), filterIndex);
-    button(
-        refresh,
+    watch(
+        choice,
         () -> {
           filterIndex = choice.getSelectedItemPosition();
-          go(log);
+          offset = 0;
+          render();
         });
     button(clear, this::wipeLog);
     if (filterIndex == 7) {
@@ -647,10 +829,10 @@ public final class MainActivity extends Rules {
             offset)) {
       while (c.moveToNext()) {
         card();
-        heading(status(c.getString(1)) + " · " + c.getString(2));
-        text(time(c.getLong(0)) + " · " + c.getString(3));
+        heading(status(c.getString(1)) + (c.getString(2).isEmpty() ? "" : " · " + c.getString(2)));
+        text(time(c.getLong(0)) + (c.getString(3).isEmpty() ? "" : " · " + c.getString(3)));
         if (!c.getString(5).isEmpty()) text(status(c.getString(5)));
-        line(retry_count, c.getInt(6));
+        if (c.getInt(6) > 0) line(retry_count, c.getInt(6));
       }
     }
     pages(s.count("SELECT count(*) FROM " + s.history() + " WHERE ?='' OR kind=?", k, k));

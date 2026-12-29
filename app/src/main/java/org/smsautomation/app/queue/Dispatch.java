@@ -58,6 +58,7 @@ public final class Dispatch {
               s.checkpoint(),
               from,
               text);
+          if (s.count("SELECT changes()") == 1) s.log("RECEIVED", "", "", "", "", 0);
         });
     // Persist first, so that a scheduling failure cannot discard the incoming action.
     try {
@@ -162,7 +163,6 @@ public final class Dispatch {
           if (result != MATCH && result != COOLDOWN) continue;
           if (!matched) {
             matched = true;
-            s.inc("relevant");
             if (options.logging() && options.content() && Store.unlocked(s.context))
               ContentLog.add(s.context, from, text, options);
           }
@@ -198,9 +198,9 @@ public final class Dispatch {
           || status == DELIVERED
           || status == BLOCKED
           || status == CANCELLED) s.sql("UPDATE outbox SET body=NULL WHERE id=?", msg);
-      if (status == FAILED || status == BLOCKED) s.inc(status.name());
-      if ((status == SENT || status == DELIVERED || status == UNKNOWN)
-          && !Arrays.asList("SENT", "UNKNOWN").contains(c.getString(3))) s.inc("SENT");
+      if ((status == DELIVERED || status == UNKNOWN)
+          && !Arrays.asList("SENT", "UNKNOWN").contains(c.getString(3)))
+        s.log("SENT", c.getString(0), c.getString(1), "SENT", "", c.getInt(2));
       s.log(status.name(), c.getString(0), c.getString(1), status.name(), reason, c.getInt(2));
     }
   }
@@ -305,7 +305,6 @@ public final class Dispatch {
             if (attempt == 0) {
               s.sql(
                   "UPDATE rules SET last=?,safetyLast=?,runs=runs+1 WHERE id=?", time, tick, rule);
-              s.inc("actions");
               s.put("executed", time);
             }
             s.put("requested", time);

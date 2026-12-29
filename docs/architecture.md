@@ -26,7 +26,7 @@ SQLiteOpenHelper beheert automation.db, versie 2. Schema 1 bevat de operationele
 | message_parts | Poging plus segmentnummer, afzonderlijke verzendcode en aflevering |
 | rate_events | Monotone tijd, segmenten, digest van bestemming en tekst en regel-ID |
 | event_log | Tijd, gebeurtenis, regelnaam, bestemming, status, reden en poging |
-| statistics | Tellers, laatste tijdstippen en veiligheidsklok |
+| statistics | Diagnostische tijdstippen en veiligheidsklok. Dashboardcijfers komen uitsluitend uit het logboek en de actuele wachtrij |
 
 Verzendpogingen en onderdelen hebben cascadeverwijdering. Indexen ondersteunen actieve prioriteiten, deadlines, tijdvensters en logfilters. De vingerafdruk gebruikt SHA-256 met lengtevelden over afzender, abonnement, netwerkdatum, ruwe PDU’s en samengevoegde tekst. Afgehandelde fingerprints verlopen na twee minuten bij onderhoud. Twee technisch identieke berichten zijn soms niet te onderscheiden. De echo-controle vergelijkt afzender en tekst met recent uitgaande bestemming en tekst gedurende tien minuten.
 
@@ -34,7 +34,7 @@ Tijdvensters, cooldown en jobdeadlines volgen elapsedRealtime met een persistent
 
 Bij het kiezen van Direct Boot koppelt SQLite een afzonderlijke database private-history.db in gebruikersopslag via ATTACH. Een transactie verplaatst bestaande logregels, inactieve regelinhoud en de inhoud van afgesloten acties naar de tabellen history, inactive en completed. VACUUM bouwt het operationele bestand opnieuw op voordat het wordt verplaatst. De operationele regels behouden stabiele ID’s. Alleen actieve regelteksten blijven nodig voor de matcher. Bij het terugschakelen blijven beide bestanden in gebruikersopslag. Tijdelijke views voegen na ontgrendeling de inhoud samen voor beheer, export en bevestigde handmatige verzending. Afgesloten acties en tijdelijke logcodes die tijdens een vergrendelde boot ontstaan, worden bij de eerstvolgende opening na ontgrendeling overgebracht.
 
-De standaardinstellingen voor de interface en de Direct Boot-keuze gebruiken SharedPreferences. De operationele database wisselt alleen bij uitgeschakelde automatisering en zonder lopende aanvragen van opslagcontext. moveDatabaseFrom verplaatst de database. Bij twee concurrerende kopieën stopt de app uit veiligheidsoverwegingen. Het optionele transcript heeft een eigen credential-protected SQLite-bestand met tijd, afzender en tekst. Het wordt nooit meegenomen in de apparaatbeveiligde database.
+De standaardinstellingen voor de interface en de Direct Boot-keuze gebruiken SharedPreferences. De wissel van opslagcontext houdt de gedeelde Store.class-vergrendeling vast. Nieuwe acties en callbacks wachten tot de database opnieuw geopend is. Zowel de ingeschakelde toestand als de bestaande wachtrij blijven bewaard. moveDatabaseFrom verplaatst de database. Bij twee concurrerende kopieën stopt de app uit veiligheidsoverwegingen. Het optionele transcript heeft een eigen credential-protected SQLite-bestand met tijd, afzender en tekst. Het wordt nooit meegenomen in de apparaatbeveiligde database.
 
 ## Verzendstatusmachine
 

@@ -15,6 +15,16 @@ public final class Suite extends Instrumentation {
     start();
   }
 
+  private static android.widget.TextView findLabel(android.view.View view, String text) {
+    if (view instanceof android.widget.TextView t && text.contentEquals(t.getText())) return t;
+    if (view instanceof android.view.ViewGroup g)
+      for (int i = 0; i < g.getChildCount(); i++) {
+        android.widget.TextView found = findLabel(g.getChildAt(i), text);
+        if (found != null) return found;
+      }
+    return null;
+  }
+
   @Override
   public void onStart() {
     String[] cases = {
@@ -65,6 +75,33 @@ public final class Suite extends Instrumentation {
                   if (!tabs.getChildAt(tabIndex).isSelected()
                       || (a.findViewById(R.id.create).getVisibility() == android.view.View.VISIBLE)
                           != (tabIndex == 1)) throw new AssertionError("Tab " + tabIndex);
+                }
+                tabs.getChildAt(3).performClick();
+                android.view.View page = a.findViewById(R.id.page);
+                for (int target :
+                    new int[] {
+                      R.string.settings,
+                      R.string.test,
+                      R.string.queue,
+                      R.string.diagnostics,
+                      R.string.about
+                    }) {
+                  findLabel(page, a.getString(target)).performClick();
+                  if (a.findViewById(R.id.back).getVisibility() != android.view.View.VISIBLE)
+                    throw new AssertionError("Back");
+                  if (target == R.string.settings) {
+                    if (findLabel(page, a.getString(R.string.save)) != null)
+                      throw new AssertionError("Save");
+                    android.widget.CheckBox first =
+                        (android.widget.CheckBox) findLabel(page, a.getString(R.string.first));
+                    boolean initial = first.isChecked();
+                    first.performClick();
+                    if (org.smsautomation.app.database.Store.get(a).options().first() == initial)
+                      throw new AssertionError("Autosave");
+                    findLabel(page, a.getString(R.string.first)).performClick();
+                  }
+                  a.findViewById(R.id.back).performClick();
+                  if (!tabs.getChildAt(3).isSelected()) throw new AssertionError("Return to More");
                 }
                 tabs.getChildAt(1).performClick();
                 a.findViewById(R.id.create).performClick();

@@ -71,21 +71,7 @@ abstract class Panels extends Screen {
     String[] choices = array(R.array.themes);
     mode.setImageResource(new int[] {ic_auto, ic_sun, ic_moon}[current]);
     mode.setContentDescription(t(theme) + " · " + choices[current]);
-    mode.setOnClickListener(
-        v ->
-            new android.app.AlertDialog.Builder(this)
-                .setTitle(theme)
-                .setSingleChoiceItems(
-                    choices,
-                    current,
-                    (d, i) -> {
-                      d.dismiss();
-                      if (i != current) {
-                        prefs.edit().putInt("theme", i).apply();
-                        recreate();
-                      }
-                    })
-                .show());
+    mode.setOnClickListener(v -> setMode((current + 1) % 3));
     View gear = findViewById(R.id.gear);
     gear.setVisibility(main ? View.VISIBLE : View.GONE);
     gear.setOnClickListener(v -> go(settings));
@@ -106,6 +92,98 @@ abstract class Panels extends Screen {
       if (chosen) tab.setBackground(rounded(mint, 18));
       tab.setOnClickListener(v -> go(id));
     }
+  }
+
+  void setMode(int index) {
+    prefs.edit().putInt("theme", index).apply();
+    recreate();
+  }
+
+  void watch(Spinner input, Runnable change) {
+    int initial = input.getSelectedItemPosition();
+    input.setSaveEnabled(false);
+    input.setOnItemSelectedListener(
+        new AdapterView.OnItemSelectedListener() {
+          public void onNothingSelected(AdapterView<?> v) {}
+
+          public void onItemSelected(AdapterView<?> v, View child, int index, long id) {
+            if (index != initial && input.isAttachedToWindow()) safe(change);
+          }
+        });
+  }
+
+  void section(int title, int icon) {
+    card();
+    TextView h = text(t(title));
+    h.setTextColor(getColor(accent));
+    h.setTextSize(18);
+    h.setTypeface(Typeface.DEFAULT_BOLD);
+    h.setCompoundDrawablesRelative(glyph(icon, accent, 22), null, null, null);
+    h.setCompoundDrawablePadding(dp(10));
+    h.setPadding(0, dp(2), 0, dp(10));
+  }
+
+  void link(int title, int icon) {
+    Button action = button(title, () -> go(title));
+    action.setTextSize(17);
+    action.setTextColor(getColor(ink));
+    action.setMinHeight(dp(60));
+    action.setCompoundDrawablesRelative(
+        glyph(icon, accent, 23), null, glyph(ic_next, muted, 18), null);
+    action.setCompoundDrawablePadding(dp(14));
+  }
+
+  void option(CheckBox cb, int title, boolean value) {
+    add(cb);
+    cb.setText(title);
+    cb.setTextColor(getColor(ink));
+    cb.setMinHeight(dp(50));
+    cb.setChecked(value);
+    cb.setSaveEnabled(false);
+  }
+
+  @Override
+  Button button(int title, Runnable action) {
+    Button v = super.button(title, action);
+    int color =
+        title == delete || title == erase || title == clear || title == cancel_send
+            ? danger
+            : accent;
+    v.setTextColor(getColor(color));
+    v.setTextSize(15);
+    if (title == save || title == R.string.simulate) {
+      v.setBackground(rounded(accent, 14));
+      v.setTextColor(getColor(surface));
+      v.setGravity(Gravity.CENTER);
+      ((LinearLayout.LayoutParams) v.getLayoutParams()).topMargin = dp(12);
+    } else {
+      v.setCompoundDrawablesRelative(null, null, glyph(ic_next, color, 18), null);
+    }
+    return v;
+  }
+
+  @Override
+  EditText field(int title, Object value) {
+    EditText field = super.field(title, value);
+    field.setBackground(rounded(background, 12));
+    field.setPadding(dp(12), dp(11), dp(12), dp(11));
+    field.setTextSize(16);
+    field.setTextColor(getColor(ink));
+    ((LinearLayout.LayoutParams) field.getLayoutParams()).bottomMargin = dp(10);
+    if (title == body || title == incoming) {
+      field.setMinLines(3);
+      field.setGravity(Gravity.TOP | Gravity.START);
+    }
+    return field;
+  }
+
+  @Override
+  void line(int title, Object value) {
+    LinearLayout l = row();
+    l.setMinimumHeight(dp(46));
+    TextView key = label(l, t(title), 14, muted, false, true);
+    TextView detail = label(l, String.valueOf(value), 15, ink, true, true);
+    detail.setGravity(Gravity.END);
   }
 
   abstract void go(int id);

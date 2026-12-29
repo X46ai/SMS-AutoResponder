@@ -17,7 +17,6 @@
     <string name="off">Disabled</string>
     <string name="active">Active rules</string>
     <string name="inactive">Inactive rules</string>
-    <string name="relevant">Matching messages</string>
     <string name="actions">Actions started</string>
     <string name="last">Last activity</string>
     <string name="new_rule">Add rule</string>
@@ -62,7 +61,7 @@
     <string name="first">Only first matching rule</string>
     <string name="auto_retry">Retry safe temporary failures</string>
     <string name="attempts">Maximum attempts (1–10)</string>
-    <string name="delays">Retry minutes, comma separated</string>
+    <string name="delays">Wait before attempt %1$d (min)</string>
     <string name="minute">Segments per minute (1–60)</string>
     <string name="hour">Segments per hour (up to 500)</string>
     <string name="day">Segments per 24 hours (up to 2000)</string>
@@ -73,7 +72,7 @@
     <string name="theme">Theme</string>
     <string name="defaults">Defaults for new rules</string>
     <string name="direct">Process before first unlock</string>
-    <string name="direct_info">Disable automation first. Active rules, numbers, texts, pending actions and safety counters will be available before unlock. Android may still delay incoming SMS. Changing storage restarts this screen.</string>
+    <string name="direct_info">Active rules, numbers, outgoing texts and pending messages will be available before unlock. Android may still delay delivery.</string>
     <string name="clear">Clear log</string>
     <string name="erase">Erase all app data</string>
     <string name="export_rules">Export JSON</string>
@@ -108,7 +107,6 @@
     <string name="no_rules">Create your first rule to start.</string>
     <string name="retry_count">Attempts</string>
     <string name="back">Back</string>
-    <string name="saved">Saved</string>
     <string name="change">Editing or disabling this rule cancels its pending messages.</string>
     <string-array name="methods">
         <item>Contains</item>
@@ -157,6 +155,7 @@
         <item>Retries</item>
         <item>Uncertain</item>
         <item>Contents</item>
+        <item>@string/inbound</item>
     </string-array>
     <string-array name="errors">
         <item>No send confirmation</item>
@@ -164,4 +163,5 @@
         <item>Delivery failed</item>
     </string-array>
     <string name="simulated_sim">Simulate available subscription ID (optional)</string>
+    <string name="theme_value">%1$s · %2$s</string>
 </resources>

@@ -179,9 +179,8 @@ public final class Store extends SQLiteOpenHelper {
     Context app = c.getApplicationContext(), device = app.createDeviceProtectedStorageContext();
     if (!unlocked(app) || early == direct(app)) return;
     Store old = get(c);
-    if (old.enabled()
-        || old.count("SELECT count(*) FROM outbox WHERE status IN ('REQUESTED','RETRY','QUEUED')")
-            > 0) throw new IllegalStateException();
+    // All dispatchers and callbacks share this monitor. Move the live queue intact.
+    // enable(false) would cancel pending messages.
     if (early) {
       old.attachHistory(app);
       // Rebuild the file before moving it so that freed pages do not carry old text.
@@ -360,23 +359,8 @@ public final class Store extends SQLiteOpenHelper {
     sql("INSERT OR REPLACE INTO statistics VALUES(?,?)", key, value);
   }
 
-  public void inc(String key) {
-    put(key, stat(key) + 1);
-    if (key.equals("relevant") || key.equals("FAILED") || key.equals("SENT")) {
-      java.time.LocalDate now = java.time.LocalDate.now();
-      for (boolean month : new boolean[] {false, true}) {
-        String prefix = key + (month ? ".month" : ".day");
-        long stamp = (month ? now.withDayOfMonth(1) : now).toEpochDay();
-        put(prefix, period(key, now, month) + 1);
-        put(prefix + ".date", stamp);
-      }
-    }
-  }
-
-  public long period(String key, java.time.LocalDate date, boolean month) {
-    String prefix = key + (month ? ".month" : ".day");
-    long stamp = (month ? date.withDayOfMonth(1) : date).toEpochDay();
-    return stat(prefix + ".date") == stamp ? stat(prefix) : 0;
+  public long logged(String kind, long since) {
+    return count("SELECT count(*) FROM " + history() + " WHERE kind=? AND ts>=?", kind, since);
   }
 
   public void log(String kind, String name, String dest, String status, String error, int attempt) {

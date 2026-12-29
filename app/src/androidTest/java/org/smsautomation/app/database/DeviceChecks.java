@@ -76,12 +76,11 @@ public final class DeviceChecks {
       Store fresh = Store.get(c);
       expect(!fresh.enabled());
       fresh.put("marker", 123);
-      java.time.LocalDate today = java.time.LocalDate.now();
-      fresh.inc("SENT");
-      expect(fresh.period("SENT", today, false) == 1);
-      expect(fresh.period("SENT", today.plusDays(1), false) == 0);
-      expect(fresh.period("SENT", today.withDayOfMonth(1), true) == 1);
-      expect(fresh.period("SENT", today.plusMonths(1), true) == 0);
+      fresh.enable(true);
+      fresh.log("SENT", "", "", "SENT", "", 1);
+      expect(fresh.logged("SENT", 0) == 1);
+      fresh.sql("DELETE FROM " + fresh.history());
+      expect(fresh.logged("SENT", 0) == 0);
       Rule inactive =
           new Rule(
               "private", "disabled", "0612345678", "private", false, 0, false, 2, "", -1, 0, false);
@@ -93,6 +92,7 @@ public final class DeviceChecks {
           System.currentTimeMillis());
       Store.move(c, true);
       Store protectedDb = Store.get(c);
+      expect(protectedDb.enabled());
       expect(protectedDb.one("SELECT data FROM rules WHERE id=1").isEmpty());
       expect(
           protectedDb
@@ -110,6 +110,8 @@ public final class DeviceChecks {
       expect(!Store.direct(c) && Store.get(c).stat("marker") == 123);
       Store normal = Store.get(c);
       expect(normal.one("SELECT title FROM " + normal.ruleList()).equals("private"));
+      expect(normal.enabled());
+      normal.enable(false);
       normal.sql("DELETE FROM rules");
       normal.sql("DELETE FROM outbox");
       expect(normal.count("SELECT count(*) FROM vault.inactive") == 0);
@@ -156,7 +158,7 @@ public final class DeviceChecks {
         d.receive("one", "x", "alarm actief");
         d.receive("two", "x", "alarm actief");
         run(d);
-        expect(fake.calls == 1 && s.stat("BLOCKED") == 1);
+        expect(fake.calls == 1 && s.logged("BLOCKED", 0) == 1);
         return;
       }
       if (name.equals("retry")) {
@@ -171,7 +173,7 @@ public final class DeviceChecks {
         run(d);
         expect(fake.calls == 2 && !previous.equals(fake.token));
         d.callback(previous, 0, false, Activity.RESULT_OK);
-        expect(s.stat("SENT") == 0 && s.count("SELECT sum(segments) FROM rate_events") == 4);
+        expect(s.logged("SENT", 0) == 0 && s.count("SELECT sum(segments) FROM rate_events") == 4);
         return;
       }
       if (name.equals("priority")) {
@@ -217,7 +219,7 @@ public final class DeviceChecks {
       d.receive("key", "BANK", "ALARM ACTIEF ALARM ACTIEF");
       run(d);
       expect(fake.calls == 1);
-      expect(s.stat("actions") == 1);
+      expect(s.logged("REQUESTED", 0) == 1);
       if (name.equals("partial")) {
         d.callback(fake.token, 0, false, Activity.RESULT_OK);
         d.callback(fake.token, 1, false, SmsManager.RESULT_ERROR_NO_SERVICE);
@@ -230,7 +232,7 @@ public final class DeviceChecks {
         d.receive("another", "BANK", "alarm actief");
         try (Store restored = new Store(c, db)) {
           run(new Dispatch(restored, fake, ms -> {}));
-          expect(fake.calls == 2 && restored.stat("actions") == 2);
+          expect(fake.calls == 2 && restored.logged("REQUESTED", 0) == 2);
         }
         return;
       }
@@ -238,7 +240,7 @@ public final class DeviceChecks {
         s.save(0, new Rule("Echo", "AB", "0612345678", "echo", true, 1, true, 1, "", -1, 0, false));
         d.receive("echo", "+31600000001", "AB");
         run(d);
-        expect(fake.calls == 1 && s.stat("BLOCKED") == 1);
+        expect(fake.calls == 1 && s.logged("BLOCKED", 0) == 1);
         return;
       }
       if (name.equals("queue")) {
@@ -247,19 +249,20 @@ public final class DeviceChecks {
         expect(fake.calls == 1);
         d.callback(fake.token, 1, false, Activity.RESULT_OK);
         d.callback(fake.token, 1, false, Activity.RESULT_OK);
-        expect(s.stat("SENT") == 0);
+        expect(s.logged("RECEIVED", 0) == 1);
+        expect(s.logged("SENT", 0) == 0);
         d.callback(fake.token, 0, false, Activity.RESULT_OK);
-        expect(s.stat("SENT") == 1);
+        expect(s.logged("SENT", 0) == 1);
         d.callback(fake.token, 0, true, 1);
         d.callback(fake.token, 1, true, 1);
         expect(s.one("SELECT status FROM outbox").equals("DELIVERED"));
-        expect(s.stat("SENT") == 1);
+        expect(s.logged("SENT", 0) == 1);
       } else if (name.equals("limits")) {
         d.receive("key2", "BANK", "ALARM ACTIEF");
         run(d);
         d.receive("key3", "BANK", "ALARM ACTIEF");
         run(d);
-        expect(fake.calls == 2 && s.stat("BLOCKED") == 1);
+        expect(fake.calls == 2 && s.logged("BLOCKED", 0) == 1);
       } else if (name.equals("timeouts")) {
         s.sql("UPDATE outbox SET due=0");
         run(d);
@@ -281,7 +284,7 @@ public final class DeviceChecks {
     } finally {
       try (Store reopened = new Store(c, db)) {
         expect(reopened.db.getVersion() == 2);
-        reopened.stat("actions");
+        reopened.logged("REQUESTED", 0);
       } finally {
         c.deleteDatabase(db);
       }

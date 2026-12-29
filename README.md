@@ -1,10 +1,10 @@
 # SMS AutoResponder
 
-## Bediening vanaf versie 1.1
+## Bediening in 1.2 bèta
 
-Op Home wissel je met **Altijd** tussen het totaal en **Deze maand**. Links van de schuine streep staat vandaag. Ontvangen telt sms-berichten die een regel raken. De wachtrij telt nog openstaande berichten naar aanmaakdatum. De dag- en maandtellers beginnen bij de update en werken ook zonder logboek. Het logboek wissen laat de tellers intact.
+Op Home wissel je tussen **Altijd** en **Deze maand**. Ontvangen, Verzonden en Mislukt tellen de bewaarde logboekregels. Ontvangen registreert vanaf deze bèta één gebeurtenis per unieke binnenkomende sms bij actieve automatisering, zonder tekst of nummer. De wachtrij toont alleen het aantal openstaande verzendingen.
 
-Tik op een regelkaart om te bewerken, op de drie puntjes voor extra acties of op **+** voor een nieuwe regel. Onder **Meer** staan onder andere simulatie, wachtrij en diagnostiek. Met het pictogram naast het tandwiel kies je licht, donker of het systeemthema.
+Tik op een regel om te bewerken, dupliceren of verwijderen. Houd in de prioriteitsweergave een kaart vast en sleep naar de gewenste positie. Onder **Meer** staan onder andere simulatie, wachtrij en diagnostiek. De themaknop wisselt tussen systeem, licht en donker.
 
 SMS AutoResponder koppelt een inkomende sms aan een vaste actie op Android 8.0 of hoger. De app werkt lokaal met Java, native Views, SQLite en de sms-functie van het toestel. Er is geen account, root, wifi of mobiel internet nodig. Voor echte sms-verzending zijn een geschikte SIM, sms-dienst en bereik vereist. De provider kan per segment kosten rekenen.
 
