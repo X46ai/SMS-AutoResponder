@@ -1,0 +1,167 @@
+<resources>
+    <string name="automation">Automation</string>
+    <string name="rules">Rules</string>
+    <string name="test">Test rules</string>
+    <string name="log">Event log</string>
+    <string name="queue">Outbox</string>
+    <string name="settings">Settings</string>
+    <string name="diagnostics">Diagnostics</string>
+    <string name="about">About &amp; privacy</string>
+    <string name="permissions">Allow SMS reception and sending</string>
+    <string name="permission_info">Receive SMS reads new messages. Send SMS is needed for automatic actions. Your installer may restrict these permissions.</string>
+    <string name="phone">Allow SIM selection</string>
+    <string name="phone_info">Phone status is needed to list and verify the selected SIM.</string>
+    <string name="risk">Anyone can trigger rules. SMS messages can be spoofed. Never rely on SMS alone for access or safety. Each segment may cost money.</string>
+    <string name="off_warning">Turning off cancels all pending automatic messages.</string>
+    <string name="on">Enabled</string>
+    <string name="off">Disabled</string>
+    <string name="active">Active rules</string>
+    <string name="inactive">Inactive rules</string>
+    <string name="relevant">Matching messages</string>
+    <string name="actions">Actions started</string>
+    <string name="last">Last activity</string>
+    <string name="new_rule">Add rule</string>
+    <string name="edit">Edit</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="delete">Delete permanently</string>
+    <string name="sort">Sort by name</string>
+    <string name="sort_order">Sort by priority</string>
+    <string name="name">Rule name</string>
+    <string name="query">Search text</string>
+    <string name="method">Match method</string>
+    <string name="sensitive">Case sensitive</string>
+    <string name="number">Destination</string>
+    <string name="body">Outgoing SMS</string>
+    <string name="sender">Sender (optional)</string>
+    <string name="incoming">Incoming message</string>
+    <string name="sim">Outgoing SIM</string>
+    <string name="default_sim">System SMS default</string>
+    <string name="cooldown">Cooldown in seconds</string>
+    <string name="priority">Priority (lowest first)</string>
+    <string name="up">Move up</string>
+    <string name="down">Move down</string>
+    <string name="runs">Runs</string>
+    <string name="last_run">Last execution</string>
+    <string name="enabled">Rule enabled</string>
+    <string name="save">Save</string>
+    <string name="segments">Estimated segments</string>
+    <string name="premium">Possible paid service number. Explicitly allow this destination and possible extra charges?</string>
+    <string name="loop">The outgoing text matches a rule. Other automated systems can cause a loop. Save anyway?</string>
+    <string name="invalid">Check all fields, destination, search pattern, retry intervals and limits.</string>
+    <string name="bad_regex">Invalid or too complex expression. Use . ^ $ [] () * + ? or alternatives.</string>
+    <string name="bad_number">Enter 2–15 digits, optionally starting with +.</string>
+    <string name="simulate">Simulate without sending</string>
+    <string name="simulation">Read-only simulation. No messages will be sent.</string>
+    <string name="empty">No entries</string>
+    <string name="next">Next page</string>
+    <string name="previous">Previous page</string>
+    <string name="refresh">Refresh</string>
+    <string name="cancel_send">Cancel message</string>
+    <string name="retry">Retry manually</string>
+    <string name="retry_warning">This may send a duplicate, including already sent parts. Charges may apply. Continue?</string>
+    <string name="first">Only first matching rule</string>
+    <string name="auto_retry">Retry safe temporary failures</string>
+    <string name="attempts">Maximum attempts (1–10)</string>
+    <string name="delays">Retry minutes, comma separated</string>
+    <string name="minute">Segments per minute (1–60)</string>
+    <string name="hour">Segments per hour (up to 500)</string>
+    <string name="day">Segments per 24 hours (up to 2000)</string>
+    <string name="logging">Keep event log</string>
+    <string name="content">Store incoming text and sender of matches</string>
+    <string name="days">Retention in days (1–365)</string>
+    <string name="records">Maximum log entries (1–100000)</string>
+    <string name="theme">Theme</string>
+    <string name="defaults">Defaults for new rules</string>
+    <string name="direct">Process before first unlock</string>
+    <string name="direct_info">Disable automation first. Active rules, numbers, texts, pending actions and safety counters will be available before unlock. Android may still delay incoming SMS. Changing storage restarts this screen.</string>
+    <string name="clear">Clear log</string>
+    <string name="erase">Erase all app data</string>
+    <string name="export_rules">Export JSON</string>
+    <string name="export_log">Export JSON with log</string>
+    <string name="import_rules">Import JSON</string>
+    <string name="sensitive_file">This file contains private data. Choose a trusted local folder.</string>
+    <string name="review">Review import. Automation will stop and pending actions will be cancelled. New rules stay off. Check every SIM and number before enabling.</string>
+    <string name="add">Add unique rules</string>
+    <string name="replace">Replace rules</string>
+    <string name="done">Completed</string>
+    <string name="error">Operation failed. Check permissions, storage, SIM and input.</string>
+    <string name="filter">Filter</string>
+    <string name="platform">Android version / API</string>
+    <string name="version">App version</string>
+    <string name="battery">Battery optimization</string>
+    <string name="support">SMS support</string>
+    <string name="unlocked">Unlocked since reboot</string>
+    <string name="received">Last SMS event</string>
+    <string name="requested">Last send request</string>
+    <string name="failure">Last recorded issue</string>
+    <string name="pending">Pending messages</string>
+    <string name="limitations">After force stop, reopen the app. Permissions may expire. Android can delay retries and SMS before unlock. If messages are missed, check background limits and auto-start on Samsung, Xiaomi, Oppo, OnePlus or Huawei. Delivery depends on the network.</string>
+    <string name="privacy">MIT license · Offline Java application. No Internet, analytics or tracking. Rules and activity are stored locally. Incoming text is processed temporarily unless content logging is enabled. Android and your carrier may keep SMS records. Exported files remain under your control.</string>
+    <string name="status">Status</string>
+    <string name="available">Confirmed available</string>
+    <string name="missing">Permission missing</string>
+    <string name="unconfigured">Not configured</string>
+    <string name="unknown">Unknown</string>
+    <string name="restriction">Possible system restriction</string>
+    <string name="failed">Error</string>
+    <string name="positive">Confirm</string>
+    <string name="no_rules">Create your first rule to start.</string>
+    <string name="retry_count">Attempts</string>
+    <string name="back">Back</string>
+    <string name="saved">Saved</string>
+    <string name="change">Editing or disabling this rule cancels its pending messages.</string>
+    <string-array name="methods">
+        <item>Contains</item>
+        <item>Exact</item>
+        <item>Starts with</item>
+        <item>Ends with</item>
+        <item>Regex</item>
+    </string-array>
+    <string-array name="themes">
+        <item>System</item>
+        <item>Light</item>
+        <item>Dark</item>
+    </string-array>
+    <string-array name="statuses">
+        <item>Queued</item>
+        <item>Send requested</item>
+        <item>Sent</item>
+        <item>Delivered</item>
+        <item>Failed</item>
+        <item>Delivery unknown</item>
+        <item>Cancelled</item>
+        <item>Blocked</item>
+        <item>Send uncertain</item>
+        <item>Retry scheduled</item>
+    </string-array>
+    <string-array name="decisions">
+        <item>Match</item>
+        <item>Inactive</item>
+        <item>No match</item>
+        <item>Sender excluded</item>
+        <item>Lower priority</item>
+        <item>Cooldown</item>
+        <item>Safety limit</item>
+        <item>Possible loop</item>
+        <item>Invalid input</item>
+        <item>Automation off</item>
+        <item>SIM unavailable</item>
+        <item>Permission missing</item>
+    </string-array>
+    <string-array name="filters">
+        <item>All</item>
+        <item>Matches</item>
+        <item>Sent</item>
+        <item>Failed</item>
+        <item>Blocked</item>
+        <item>Retries</item>
+        <item>Uncertain</item>
+        <item>Contents</item>
+    </string-array>
+    <string-array name="errors">
+        <item>No send confirmation</item>
+        <item>Handoff uncertain</item>
+        <item>Delivery failed</item>
+    </string-array>
+    <string name="simulated_sim">Simulate available subscription ID (optional)</string>
+</resources>

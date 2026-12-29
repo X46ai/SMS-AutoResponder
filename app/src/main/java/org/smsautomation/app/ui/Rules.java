@@ -1,0 +1,271 @@
+package org.smsautomation.app.ui;
+
+import static org.smsautomation.app.R.string.*;
+
+import android.database.Cursor;
+import android.widget.*;
+import org.smsautomation.app.R;
+import org.smsautomation.app.backup.Codec;
+import org.smsautomation.app.engine.*;
+import org.smsautomation.app.queue.Dispatch;
+
+abstract class Rules extends Screen {
+  long editing;
+  boolean duplicateMode, byName;
+  int offset;
+  static final int PAGE = 20;
+
+  abstract void go(int id);
+
+  abstract void render();
+
+  void pages(long total) {
+    if (total == 0) {
+      card();
+      text(t(empty));
+    }
+    if (offset > 0)
+      button(
+          previous,
+          () -> {
+            offset -= PAGE;
+            render();
+          });
+    if (offset + PAGE < total)
+      button(
+          next,
+          () -> {
+            offset += PAGE;
+            render();
+          });
+  }
+
+  void openRule(long id, boolean copy) {
+    editing = id;
+    duplicateMode = copy;
+    go(id == 0 ? new_rule : edit);
+  }
+
+  void listRules() {
+    card();
+    button(new_rule, () -> openRule(0, false));
+    button(
+        byName ? sort_order : sort,
+        () -> {
+          byName = !byName;
+          offset = 0;
+          render();
+        });
+    String order = byName ? "title COLLATE NOCASE,id" : "priority,id";
+    try (Cursor c =
+        s.rows(
+            "SELECT id,data,runs,last FROM "
+                + s.ruleList()
+                + " ORDER BY "
+                + order
+                + " LIMIT ? OFFSET ?",
+            PAGE,
+            offset)) {
+      while (c.moveToNext()) {
+        long id = c.getLong(0);
+        Rule r = Codec.rule(c.getString(1));
+        card();
+        heading(r.name());
+        line(priority, r.priority());
+        text(array(R.array.methods)[r.mode()] + " · " + r.query());
+        text(r.number() + " → " + r.body());
+        line(runs, c.getLong(2));
+        line(last_run, time(c.getLong(3)));
+        CheckBox enabledBox = check(enabled, r.active());
+        enabledBox.setOnClickListener(
+            v ->
+                safe(
+                    () -> {
+                      enabledBox.setChecked(r.active());
+                      if (!r.active() && (r.premium() || r.sim() != -1)) {
+                        openRule(id, false);
+                        return;
+                      }
+                      persist(id, r.changed(!r.active(), r.priority()));
+                    }));
+        button(edit, () -> openRule(id, false));
+        button(duplicate, () -> openRule(id, true));
+        if (!byName) {
+          button(up, () -> moveRule(id, -1));
+          button(down, () -> moveRule(id, 1));
+        }
+        button(
+            delete,
+            () ->
+                confirm(
+                    t(delete) + " · " + r.name() + "?\n" + t(change),
+                    () -> {
+                      s.tx(
+                          () -> {
+                            s.cancelRule(id);
+                            s.sql("DELETE FROM rules WHERE id=?", id);
+                          });
+                      go(rules);
+                    }));
+      }
+    }
+    pages(s.count("SELECT count(*) FROM rules"));
+  }
+
+  void moveRule(long id, int delta) {
+    java.util.List<Long> ids = new java.util.ArrayList<>();
+    try (Cursor c = s.rows("SELECT id FROM rules ORDER BY priority,id")) {
+      while (c.moveToNext()) ids.add(c.getLong(0));
+    }
+    int index = ids.indexOf(id);
+    if (index + delta < 0 || index + delta >= ids.size()) return;
+    java.util.Collections.swap(ids, index, index + delta);
+    s.tx(
+        () -> {
+          for (int i = 0; i < ids.size(); i++) {
+            long key = ids.get(i);
+            Rule r = Codec.rule(s.one("SELECT data FROM " + s.ruleList() + " WHERE id=?", key));
+            if (r.priority() != i) s.save(key, r.changed(r.active(), i));
+          }
+        });
+    render();
+  }
+
+  void persist(long id, Rule r) {
+    s.tx(
+        () -> {
+          if (id != 0) s.cancelRule(id);
+          s.save(id, r);
+        });
+    go(rules);
+  }
+
+  boolean loop(Rule candidate, long id) {
+    if (candidate.matches(candidate.body())) return true;
+    try (Cursor c = s.rows("SELECT data FROM " + s.ruleList() + " WHERE id<>?", id)) {
+      while (c.moveToNext()) {
+        Rule other = Codec.rule(c.getString(0));
+        if (other.matches(candidate.body()) || candidate.matches(other.body())) return true;
+      }
+    }
+    return false;
+  }
+
+  void editor() {
+    Rule r =
+        editing == 0
+            ? null
+            : Codec.rule(s.one("SELECT data FROM " + s.ruleList() + " WHERE id=?", editing));
+    long id = duplicateMode ? 0 : editing;
+    card();
+    if (id != 0) text(t(change));
+    EditText title = field(name, r == null ? "" : r.name());
+    CheckBox live = check(enabled, r != null && !duplicateMode && r.active());
+    EditText order =
+        field(
+            priority,
+            r == null ? s.count("SELECT coalesce(max(priority),-1)+1 FROM rules") : r.priority());
+    EditText term = field(query, r == null ? "" : r.query());
+    Spinner mode = select(method, array(R.array.methods), r == null ? o.mode() : r.mode());
+    CheckBox exact = check(sensitive, r == null ? o.sensitive() : r.sensitive());
+    EditText from = field(sender, r == null ? "" : r.sender());
+    card();
+    EditText dest = field(number, r == null ? "" : r.number());
+    EditText msg = field(body, r == null ? "" : r.body());
+    Sims subscription = new Sims(r == null ? o.sim() : r.sim());
+    button(
+        segments,
+        () ->
+            new android.app.AlertDialog.Builder(this)
+                .setMessage(
+                    t(segments)
+                        + " · "
+                        + radio.estimate(subscription.id(), msg.getText().toString()))
+                .setPositiveButton(android.R.string.ok, null)
+                .show());
+    EditText delay = field(cooldown, r == null ? o.cooldown() : r.cooldown());
+    button(
+        save,
+        () -> {
+          String search = term.getText().toString(),
+              phone = Rule.normalize(dest.getText().toString());
+          if (!phone.matches("\\+?[0-9]{2,15}")) {
+            dest.setError(t(bad_number));
+            dest.requestFocus();
+            return;
+          }
+          if (search.trim().isEmpty()) {
+            term.setError(t(invalid));
+            return;
+          }
+          if (mode.getSelectedItemPosition() == 4)
+            try {
+              new SafeRegex(search, exact.isChecked());
+            } catch (IllegalArgumentException ex) {
+              term.setError(t(bad_regex));
+              return;
+            }
+          Rule candidate =
+              new Rule(
+                  title.getText().toString().trim(),
+                  search,
+                  phone,
+                  msg.getText().toString(),
+                  live.isChecked(),
+                  mode.getSelectedItemPosition(),
+                  exact.isChecked(),
+                  number(order),
+                  from.getText().toString().trim(),
+                  subscription.id(),
+                  number(delay),
+                  Rule.risk(phone));
+          Runnable commit = () -> persist(id, candidate);
+          Runnable verify =
+              () -> {
+                if (loop(candidate, id)) confirm(t(R.string.loop), commit);
+                else commit.run();
+              };
+          if (candidate.premium()) confirm(phone + "\n" + t(premium), verify);
+          else verify.run();
+        });
+  }
+
+  void simulate() {
+    card();
+    text(t(simulation));
+    EditText from = field(sender, ""), msg = field(incoming, "");
+    EditText simulated = field(simulated_sim, "");
+    simulated.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+    button(
+        R.string.simulate,
+        () -> {
+          while (page.getChildCount() > 1) page.removeViewAt(1);
+          for (Dispatch.Preview p :
+              new Dispatch(s)
+                  .preview(
+                      from.getText().toString(),
+                      msg.getText().toString(),
+                      simulated.length() == 0 ? -1 : number(simulated))) {
+            card();
+            heading(p.name());
+            text(array(R.array.methods)[p.rule().mode()] + " · " + p.rule().query());
+            Engine.Decision result = p.result();
+            if (result != Engine.Decision.OFF
+                && result != Engine.Decision.MISS
+                && result != Engine.Decision.FILTER
+                && result != Engine.Decision.INVALID) {
+              text(
+                  result == Engine.Decision.MATCH
+                      ? status("MATCH")
+                      : status("MATCH") + " · " + status(result.name()));
+              text(p.rule().number() + " → " + p.rule().body());
+              line(segments, p.parts());
+            } else text(status(result.name()));
+          }
+          if (page.getChildCount() == 1) {
+            card();
+            text(t(no_rules));
+          }
+        });
+  }
+}

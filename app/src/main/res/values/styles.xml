@@ -1,0 +1,3 @@
+<resources><string name="app_name" translatable="false">SMS AutoResponder</string>
+<style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/background</item><item name="android:colorAccent">#00665F</item></style>
+<style name="Dark" parent="android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/background</item><item name="android:colorAccent">#6EDACA</item></style></resources>

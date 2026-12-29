@@ -1,2 +1,83 @@
-# SMS-AutoResponder
-Automatic SMS responder for Android. Runs entirely offline with no data collection or tracking.
+# SMS AutoResponder
+
+SMS AutoResponder koppelt een inkomende sms aan een vaste actie op Android 8.0 of hoger. De app werkt lokaal met Java, native Views, SQLite en de sms-functie van het toestel. Er is geen account, root, wifi of mobiel internet nodig. Voor echte sms-verzending zijn een geschikte SIM, sms-dienst en bereik vereist. De provider kan per segment kosten rekenen.
+
+![Regeleditor op de Android 8-emulator](docs/editor-api26.png)
+
+## Een eerste regel
+
+1. Open **Regels → Regel toevoegen**. Kies een naam en vul als zoektekst `ALARM ACTIEF` in. Kies **Bevat** en laat hoofdlettergevoeligheid en afzenderfilter uit.
+2. Vul een eigen gecontroleerd bestemmingsnummer en de vaste tekst `Alarm ontvangen` in. Activeer de regel en sla op. Laat de algemene schakelaar voorlopig uit.
+3. Open **Regels testen**. Probeer `Installatie 04 - ALARM ACTIEF - Zone 2` met twee verschillende afzenders. De simulatie toont overeenkomsten en waarom een verzending eventueel wordt overgeslagen. De optionele SIM-ID simuleert beschikbaarheid van een abonnement. Er wordt niets verzonden of gereserveerd.
+4. Controleer het nummer, de uitgaande SIM, sms-kosten en limieten. Geef de gevraagde sms-rechten en zet automatisering bewust aan.
+5. Controleer **Logboek**, **Wachtrij** en **Diagnostiek**. Een verzendbevestiging bewijst geen aflevering.
+
+Iedere afzender kan standaard een regel activeren. Afzenders en inhoud kunnen worden vervalst. Gebruik deze app nooit als enige beveiliging van een deur, machine, alarmsysteem of andere kritieke toepassing.
+
+## Regels en veiligheid
+
+De vijf methoden zijn bevat, exact, begint met, eindigt met en [begrensde regex](docs/architecture.md). Een lege zoektekst is ongeldig. Een numeriek afzenderfilter vergelijkt cijfers en een eventuele plus na het verwijderen van opmaak. Schrijf internationale nummers consequent. Een afzendernaam wordt hoofdletterongevoelig vergeleken.
+
+Lagere prioriteitsgetallen gaan voor. Een gelijke prioriteit wordt geordend op interne ID. De naamsortering verandert alleen de weergave. Standaard loopt iedere passende actieve regel eenmaal. In de eerste-modus stopt de selectie bij de eerste overeenkomst, ook als de veiligheidscontrole verzending blokkeert. De uitgaande tekst is uitsluitend de opgeslagen tekst.
+
+- De voortschrijdende standaardlimieten zijn 5, 30 en 100 **segmenten** per minuut, uur en 24 uur. Ook pogingen die mislukken verbruiken budget. Overschrijding blokkeert de actie.
+- Een regel kan een wachttijd in seconden hebben. De app waarschuwt voor zelfactivering en blokkeert herkenbare terugkerende sms-echo’s. Andere automatische systemen kunnen alsnog lussen veroorzaken.
+- Standaard maximaal vier pogingen, met 1, 5 en 15 minuten extra wachttijd bij bewezen tijdelijke fouten. Android kan deze uitstellen. Bij een onzekere uitkomst nooit blind opnieuw versturen.
+- Bewerken, deactiveren of verwijderen annuleert de wachtende acties van de regel. Globaal uitschakelen of importeren annuleert alle nog niet aangevraagde automatische verzendingen. Aan Android overgedragen sms-berichten zijn niet terug te halen.
+- Kies de standaard sms-SIM of verleen onder Instellingen toegang tot de telefoonstatus en selecteer een specifiek abonnement. Controleer dit na een SIM-wissel of import. Bij een ongeldige keuze wordt geen alternatieve SIM gebruikt.
+
+## Installatie
+
+Download de [ondertekende APK van GitHub Releases](https://github.com/X46ai/SMS-AutoResponder/releases/latest). Controleer de SHA-256 met het bijbehorende bestand.
+
+
+Gebruik een vertrouwde, ondertekende APK. Controleer de SHA-256 en de uitgever met `apksigner verify --print-certs bestand.apk`. Open de APK op het toestel en geef alleen de gebruikte installer zo nodig toestemming om apps te installeren. Met ADB kan ook `adb install -r app/build/outputs/apk/debug/app-debug.apk` worden gebruikt op een eigen testtoestel.
+
+De app vraagt RECEIVE_SMS en SEND_SMS bij activering, optioneel READ_PHONE_STATE voor de SIM-lijst. RECEIVE_BOOT_COMPLETED ondersteunt herstel en persistente jobs. Android 10 en hoger kunnen sms-rechten beperken tot door de installer toegestane apps. Een runtimeverzoek kan dat niet opheffen. Zie [platformbeperkingen](docs/limitations.md). De app vraagt geen standaard-smsrol.
+
+## Bouwen vanuit broncode
+
+De geverifieerde lokale gereedschappen zijn JDK 26.0.2, Java-bronniveau 17, Android SDK 37.2, target 37, minimum 26, Build Tools 37.0.0, AGP 9.5.3 en Gradle Wrapper 9.9.4. Gebruik Linux, macOS of Windows met een compatibele JDK en de officiële Android SDK. Stel JAVA_HOME en ANDROID_HOME in en zet de command-line tools en platform-tools in PATH. Installeer de SDK-pakketten via Android Studio of de CLI volgens de SDK-licentie.
+
+```sh
+sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'platform-tools'
+./gradlew clean
+./gradlew assembleDebug
+./gradlew testDebugUnitTest
+./gradlew lintDebug
+./gradlew assembleRelease
+./gradlew :app:dependencies --configuration releaseRuntimeClasspath
+# Alleen op een lege testemulator
+./gradlew connectedDebugAndroidTest
+```
+
+De eerste build downloadt gereedschappen en testafhankelijkheden. De app zelf heeft geen internetmachtiging. Gebruik op Windows `gradlew.bat`. De cloudomgeving gebruikt `. /workspace/use-android` voor activatie.
+
+| Bestand onder app/build/outputs/apk | Doel |
+|---|---|
+| debug/app-debug.apk | Door de lokale debug-sleutel ondertekend, uitsluitend voor tests |
+| release/app-release-unsigned.apk | Met R8 en resource shrinking geoptimaliseerd, nog niet installeerbaar |
+| androidTest/debug/app-debug-androidTest.apk | Testinstrumentatie voor de debugversie |
+
+Beheer een permanente release-sleutel buiten Git, met een versleutelde reservekopie. Maak hem eenmalig aan en gebruik dezelfde sleutel voor updates. Laat tools wachtwoorden interactief vragen.
+
+```sh
+keytool -genkeypair -keystore /veilig/sms.jks -alias sms -keyalg RSA -keysize 4096 -validity 10000
+zipalign -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+apksigner sign --ks /veilig/sms.jks --ks-key-alias sms --out SMS-AutoResponder.apk aligned.apk
+apksigner verify --verbose --print-certs SMS-AutoResponder.apk
+```
+
+De release- en debugversies delen hun application ID. Android weigert een update met een andere sleutel. Exporteer eerst relevante instellingen als herinstallatie nodig is. JSON-export is onversleuteld. Gebruik een vertrouwde lokale map. Bij import kan de gebruiker regels aanvullen of vervangen. Geïmporteerde regels blijven uit tot beoordeling.
+
+## Achtergrond en onderhoud
+
+De systeemuitzending SMS_RECEIVED activeert de manifestreceiver. Er draait geen permanente service en er wordt niet gepolld. De app vraagt geen batterijvrijstelling. Na geforceerd stoppen is heropening nodig. Doze kan jobs uitstellen. Direct Boot is optioneel en Android kan sms tot na ontgrendeling vasthouden.
+
+Het project heeft één appmodule. De Java-packages verdelen schermen, ontvangst, beslissingen, radio, wachtrij, opslag en back-ups. De GitHub Actions-workflow bouwt, test, controleert lint en archiveert APK’s en rapporten. De app heeft geen externe productieafhankelijkheden. F-Droid-publicatie vereist nog een gecontroleerd bouwrecept en beoordeling. Er is geen winkelpublicatie uitgevoerd.
+
+- [Architectuur, database en statusovergangen](docs/architecture.md)
+- [JSON-bestandsformaat](docs/json.md)
+- [Praktijktests](docs/testing.md) en [metingen](docs/benchmarks.md)
+- [Bekende beperkingen](docs/limitations.md) en [acceptatie](docs/acceptance.md)
+- [Privacy](PRIVACY.md), [beveiliging](SECURITY.md), [wijzigingen](CHANGELOG.md) en [MIT-licentie](LICENSE)

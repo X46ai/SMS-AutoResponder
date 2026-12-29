@@ -1,0 +1,167 @@
+<resources>
+    <string name="automation">Automatisering</string>
+    <string name="rules">Regels</string>
+    <string name="test">Regels testen</string>
+    <string name="log">Logboek</string>
+    <string name="queue">Wachtrij</string>
+    <string name="settings">Instellingen</string>
+    <string name="diagnostics">Diagnostiek</string>
+    <string name="about">Over en privacy</string>
+    <string name="permissions">Sms ontvangen en versturen toestaan</string>
+    <string name="permission_info">Sms ontvangen leest nieuwe berichten. Sms versturen is nodig voor automatische acties. De installer kan deze rechten beperken.</string>
+    <string name="phone">SIM-selectie toestaan</string>
+    <string name="phone_info">Telefoonstatus is nodig om SIM-kaarten te tonen en de keuze te controleren.</string>
+    <string name="risk">Iedereen kan regels activeren. Sms kan worden vervalst. Gebruik sms nooit als enige toegangscontrole of beveiliging. Elk segment kan geld kosten.</string>
+    <string name="off_warning">Uitschakelen annuleert alle wachtende automatische berichten.</string>
+    <string name="on">Aan</string>
+    <string name="off">Uit</string>
+    <string name="active">Actieve regels</string>
+    <string name="inactive">Inactieve regels</string>
+    <string name="relevant">Relevante berichten</string>
+    <string name="actions">Gestarte acties</string>
+    <string name="last">Laatste activiteit</string>
+    <string name="new_rule">Regel toevoegen</string>
+    <string name="edit">Bewerken</string>
+    <string name="duplicate">Dupliceren</string>
+    <string name="delete">Definitief verwijderen</string>
+    <string name="sort">Sorteren op naam</string>
+    <string name="sort_order">Sorteren op prioriteit</string>
+    <string name="name">Regelnaam</string>
+    <string name="query">Zoektekst</string>
+    <string name="method">Zoekmethode</string>
+    <string name="sensitive">Hoofdlettergevoelig</string>
+    <string name="number">Bestemming</string>
+    <string name="body">Uitgaand bericht</string>
+    <string name="sender">Afzender (optioneel)</string>
+    <string name="incoming">Inkomend bericht</string>
+    <string name="sim">Uitgaande SIM</string>
+    <string name="default_sim">Standaard sms-SIM</string>
+    <string name="cooldown">Wachttijd in seconden</string>
+    <string name="priority">Prioriteit (laagste eerst)</string>
+    <string name="up">Omhoog</string>
+    <string name="down">Omlaag</string>
+    <string name="runs">Uitvoeringen</string>
+    <string name="last_run">Laatste uitvoering</string>
+    <string name="enabled">Regel actief</string>
+    <string name="save">Opslaan</string>
+    <string name="segments">Geschat aantal segmenten</string>
+    <string name="premium">Mogelijk betaald servicenummer. Deze bestemming en mogelijke extra kosten expliciet toestaan?</string>
+    <string name="loop">De uitgaande tekst past bij een regel. Andere systemen kunnen een sms-lus veroorzaken. Toch opslaan?</string>
+    <string name="invalid">Controleer de velden, bestemming, zoekpatroon, intervallen en limieten.</string>
+    <string name="bad_regex">Ongeldige of te complexe expressie. Gebruik . ^ $ [] () * + ? of alternatieven.</string>
+    <string name="bad_number">Voer 2–15 cijfers in, eventueel met + ervoor.</string>
+    <string name="simulate">Simuleren zonder verzending</string>
+    <string name="simulation">Alleen simulatie. Er worden geen berichten verstuurd.</string>
+    <string name="empty">Geen gegevens</string>
+    <string name="next">Volgende pagina</string>
+    <string name="previous">Vorige pagina</string>
+    <string name="refresh">Vernieuwen</string>
+    <string name="cancel_send">Bericht annuleren</string>
+    <string name="retry">Handmatig opnieuw proberen</string>
+    <string name="retry_warning">Hierdoor kunnen berichten of al verzonden delen dubbel worden verstuurd. Er kunnen kosten ontstaan. Doorgaan?</string>
+    <string name="first">Alleen eerste passende regel</string>
+    <string name="auto_retry">Veilige tijdelijke fouten opnieuw proberen</string>
+    <string name="attempts">Maximumaantal pogingen (1–10)</string>
+    <string name="delays">Minuten tussen pogingen, met komma’s</string>
+    <string name="minute">Segmenten per minuut (1–60)</string>
+    <string name="hour">Segmenten per uur (maximaal 500)</string>
+    <string name="day">Segmenten per 24 uur (maximaal 2000)</string>
+    <string name="logging">Logboek bijhouden</string>
+    <string name="content">Inhoud en afzender van overeenkomsten bewaren</string>
+    <string name="days">Bewaartermijn in dagen (1–365)</string>
+    <string name="records">Maximumaantal logregels (1–100000)</string>
+    <string name="theme">Thema</string>
+    <string name="defaults">Standaard voor nieuwe regels</string>
+    <string name="direct">Verwerken vóór eerste ontgrendeling</string>
+    <string name="direct_info">Schakel automatisering eerst uit. Actieve regels, nummers, teksten, wachtende acties en veiligheidstellers worden vóór ontgrendeling beschikbaar. Android kan sms alsnog uitstellen. Wisselen herstart dit scherm.</string>
+    <string name="clear">Logboek wissen</string>
+    <string name="erase">Alle appgegevens wissen</string>
+    <string name="export_rules">JSON exporteren</string>
+    <string name="export_log">JSON met logboek exporteren</string>
+    <string name="import_rules">JSON importeren</string>
+    <string name="sensitive_file">Dit bestand bevat privégegevens. Kies een vertrouwde lokale map.</string>
+    <string name="review">Controleer de import. Automatisering stopt en wachtende acties vervallen. Nieuwe regels blijven uit. Controleer SIM en nummer vóór activering.</string>
+    <string name="add">Unieke regels toevoegen</string>
+    <string name="replace">Regels vervangen</string>
+    <string name="done">Voltooid</string>
+    <string name="error">Actie mislukt. Controleer rechten, opslag, SIM en invoer.</string>
+    <string name="filter">Filter</string>
+    <string name="platform">Android-versie / API</string>
+    <string name="version">Appversie</string>
+    <string name="battery">Batterijoptimalisatie</string>
+    <string name="support">Sms-ondersteuning</string>
+    <string name="unlocked">Ontgrendeld sinds herstart</string>
+    <string name="received">Laatste sms-gebeurtenis</string>
+    <string name="requested">Laatste verzendaanvraag</string>
+    <string name="failure">Laatste geregistreerde probleem</string>
+    <string name="pending">Openstaande berichten</string>
+    <string name="limitations">Open de app na geforceerd stoppen. Rechten kunnen vervallen. Android kan pogingen en sms vóór ontgrendeling uitstellen. Controleer bij gemiste berichten achtergrondbeperkingen en automatisch starten op Samsung, Xiaomi, Oppo, OnePlus of Huawei. Aflevering hangt af van het netwerk.</string>
+    <string name="privacy">MIT-licentie · Offline Java-app. Geen internet, analyse of tracking. Regels en activiteit blijven lokaal. Inkomende tekst wordt tijdelijk verwerkt tenzij inhoudslogging aanstaat. Android en de provider kunnen sms-gegevens bewaren. U beheert zelf geëxporteerde bestanden.</string>
+    <string name="status">Status</string>
+    <string name="available">Beschikbaar</string>
+    <string name="missing">Machtiging ontbreekt</string>
+    <string name="unconfigured">Niet ingesteld</string>
+    <string name="unknown">Onbekend</string>
+    <string name="restriction">Mogelijke systeembeperking</string>
+    <string name="failed">Fout</string>
+    <string name="positive">Bevestigen</string>
+    <string name="no_rules">Maak een eerste regel om te beginnen.</string>
+    <string name="retry_count">Pogingen</string>
+    <string name="back">Terug</string>
+    <string name="saved">Opgeslagen</string>
+    <string name="change">Bewerken of uitschakelen annuleert wachtende berichten van deze regel.</string>
+    <string-array name="methods">
+        <item>Bevat</item>
+        <item>Exact</item>
+        <item>Begint met</item>
+        <item>Eindigt met</item>
+        <item>Regex</item>
+    </string-array>
+    <string-array name="themes">
+        <item>Systeem</item>
+        <item>Licht</item>
+        <item>Donker</item>
+    </string-array>
+    <string-array name="statuses">
+        <item>In wachtrij</item>
+        <item>Verzending aangevraagd</item>
+        <item>Verzonden</item>
+        <item>Afgeleverd</item>
+        <item>Mislukt</item>
+        <item>Aflevering onbekend</item>
+        <item>Geannuleerd</item>
+        <item>Geblokkeerd</item>
+        <item>Verzending onzeker</item>
+        <item>Herhaling gepland</item>
+    </string-array>
+    <string-array name="decisions">
+        <item>Overeenkomst</item>
+        <item>Inactief</item>
+        <item>Geen overeenkomst</item>
+        <item>Afzender uitgesloten</item>
+        <item>Lagere prioriteit</item>
+        <item>Wachttijd</item>
+        <item>Veiligheidslimiet</item>
+        <item>Mogelijke lus</item>
+        <item>Ongeldige invoer</item>
+        <item>Automatisering uit</item>
+        <item>SIM ontbreekt</item>
+        <item>Machtiging ontbreekt</item>
+    </string-array>
+    <string-array name="filters">
+        <item>Alles</item>
+        <item>Overeenkomsten</item>
+        <item>Verzonden</item>
+        <item>Mislukt</item>
+        <item>Geblokkeerd</item>
+        <item>Herhalingen</item>
+        <item>Onzeker</item>
+        <item>Inhoud</item>
+    </string-array>
+    <string-array name="errors">
+        <item>Geen verzendbevestiging</item>
+        <item>Overdracht onzeker</item>
+        <item>Aflevering mislukt</item>
+    </string-array>
+    <string name="simulated_sim">Beschikbare SIM-ID simuleren (optioneel)</string>
+</resources>
