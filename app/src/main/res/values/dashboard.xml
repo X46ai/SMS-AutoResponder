@@ -1,0 +1,22 @@
+<resources>
+    <plurals name="rule_count"><item quantity="one">%1$s\n%2$d active rule</item><item quantity="other">%1$s\n%2$d active rules</item></plurals>
+    <string name="home">Home</string>
+    <string name="more">More</string>
+    <string name="today">Today</string>
+    <string name="lifetime">All time</string>
+    <string name="month">This month</string>
+    <string name="inbound">Received</string>
+    <string name="outbound">Sent</string>
+    <string name="failures">Failed</string>
+    <string name="recent">Recent activity</string>
+    <string name="all_events">All ›</string>
+    <string name="running">Automation enabled</string>
+    <string name="paused">Automation off</string>
+    <string name="if_label">IF</string>
+    <string name="then_label">THEN</string>
+    <string name="send_to">Send “%1$s” to %2$s</string>
+    <string name="is_active">Active</string>
+    <string name="is_idle">Inactive</string>
+    <string name="rule_menu">Rule options</string>
+    <string name="stats_help">Today and this month count from the 1.1 update. Queue shows pending messages by creation date.</string>
+</resources>

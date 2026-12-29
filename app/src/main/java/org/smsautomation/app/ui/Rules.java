@@ -1,5 +1,7 @@
 package org.smsautomation.app.ui;
 
+import static org.smsautomation.app.R.color.*;
+import static org.smsautomation.app.R.drawable.*;
 import static org.smsautomation.app.R.string.*;
 
 import android.database.Cursor;
@@ -9,7 +11,7 @@ import org.smsautomation.app.backup.Codec;
 import org.smsautomation.app.engine.*;
 import org.smsautomation.app.queue.Dispatch;
 
-abstract class Rules extends Screen {
+abstract class Rules extends Panels {
   long editing;
   boolean duplicateMode, byName;
   int offset;
@@ -47,8 +49,7 @@ abstract class Rules extends Screen {
   }
 
   void listRules() {
-    card();
-    button(new_rule, () -> openRule(0, false));
+    box = page;
     button(
         byName ? sort_order : sort,
         () -> {
@@ -70,13 +71,50 @@ abstract class Rules extends Screen {
         long id = c.getLong(0);
         Rule r = Codec.rule(c.getString(1));
         card();
-        heading(r.name());
+        LinearLayout panel = box;
+        LinearLayout header = row();
+        TextView nameView = label(header, r.name(), 18, ink, true, true);
+        nameView.setCompoundDrawablesRelative(glyph(ic_bubble, accent, 24), null, null, null);
+        Switch enabledBox = new Switch(this);
+        enabledBox.setMinHeight(dp(48));
+        enabledBox.setChecked(r.active());
+        enabledBox.setContentDescription(t(enabled) + " · " + r.name());
+        header.addView(enabledBox);
+        ruleStep(
+            if_label,
+            array(R.array.methods)[r.mode()] + " “" + r.query() + "”",
+            ic_search,
+            blue,
+            background);
+        ruleStep(then_label, getString(send_to, r.body(), r.number()), ic_plane, accent, mint);
+        LinearLayout footer = row();
+        TextView lastView =
+            label(footer, time(c.getLong(3)) + " · " + c.getLong(2) + "×", 12, muted, false, true);
+        lastView.setCompoundDrawablesRelative(glyph(ic_clock, muted, 16), null, null, null);
+        label(
+            footer,
+            t(r.active() ? is_active : is_idle),
+            13,
+            r.active() ? accent : muted,
+            true,
+            false);
+        ImageButton menu = new ImageButton(this, null, android.R.attr.borderlessButtonStyle);
+        menu.setImageDrawable(glyph(ic_dots, ink, 24));
+        menu.setContentDescription(t(rule_menu) + " · " + r.name());
+        footer.addView(menu, dp(48), dp(48));
+        panel.setOnClickListener(v -> openRule(id, false));
+        LinearLayout options = row();
+        options.setOrientation(LinearLayout.VERTICAL);
+        options.setVisibility(android.view.View.GONE);
+        menu.setOnClickListener(
+            v ->
+                options.setVisibility(
+                    options.getVisibility() == android.view.View.GONE
+                        ? android.view.View.VISIBLE
+                        : android.view.View.GONE));
+        box = options;
         line(priority, r.priority());
-        text(array(R.array.methods)[r.mode()] + " · " + r.query());
-        text(r.number() + " → " + r.body());
         line(runs, c.getLong(2));
-        line(last_run, time(c.getLong(3)));
-        CheckBox enabledBox = check(enabled, r.active());
         enabledBox.setOnClickListener(
             v ->
                 safe(
@@ -109,7 +147,9 @@ abstract class Rules extends Screen {
                     }));
       }
     }
+    box = page;
     pages(s.count("SELECT count(*) FROM rules"));
+    page.addView(new android.widget.Space(this), -1, dp(80));
   }
 
   void moveRule(long id, int delta) {

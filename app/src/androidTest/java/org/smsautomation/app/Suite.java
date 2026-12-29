@@ -58,6 +58,19 @@ public final class Suite extends Instrumentation {
                 if (a.findViewById(R.id.title) == null
                     || ((android.view.ViewGroup) a.findViewById(R.id.page)).getChildCount() == 0)
                   throw new AssertionError("Dashboard");
+                android.view.ViewGroup tabs = a.findViewById(R.id.nav);
+                if (tabs.getChildCount() != 4) throw new AssertionError("Navigation");
+                for (int i : new int[] {1, 2, 3, 0}) {
+                  tabs.getChildAt(i).performClick();
+                  if (!tabs.getChildAt(i).isSelected()
+                      || (a.findViewById(R.id.create).getVisibility() == android.view.View.VISIBLE)
+                          != (i == 1)) throw new AssertionError("Tab " + i);
+                }
+                tabs.getChildAt(1).performClick();
+                a.findViewById(R.id.create).performClick();
+                if (!((android.widget.TextView) a.findViewById(R.id.title))
+                    .getText()
+                    .equals(a.getString(R.string.new_rule))) throw new AssertionError("New rule");
                 a.finish();
               });
         } else DeviceChecks.check(getTargetContext(), cases[i]);

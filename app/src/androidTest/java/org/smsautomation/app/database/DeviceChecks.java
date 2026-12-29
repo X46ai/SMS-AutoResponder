@@ -76,6 +76,12 @@ public final class DeviceChecks {
       Store fresh = Store.get(c);
       expect(!fresh.enabled());
       fresh.put("marker", 123);
+      java.time.LocalDate today = java.time.LocalDate.now();
+      fresh.inc("SENT");
+      expect(fresh.period("SENT", today, false) == 1);
+      expect(fresh.period("SENT", today.plusDays(1), false) == 0);
+      expect(fresh.period("SENT", today.withDayOfMonth(1), true) == 1);
+      expect(fresh.period("SENT", today.plusMonths(1), true) == 0);
       Rule inactive =
           new Rule(
               "private", "disabled", "0612345678", "private", false, 0, false, 2, "", -1, 0, false);

@@ -1,5 +1,7 @@
 package org.smsautomation.app.ui;
 
+import static org.smsautomation.app.R.color.*;
+import static org.smsautomation.app.R.drawable.*;
 import static org.smsautomation.app.R.string.*;
 
 import android.Manifest;
@@ -52,7 +54,7 @@ public final class MainActivity extends Rules {
   @Override
   public void onResume() {
     super.onResume();
-    if (screen == app_name && s != null && (!radio.allowed() && s.enabled())) render();
+    if (screen == app_name && s != null) render();
   }
 
   @Override
@@ -96,9 +98,10 @@ public final class MainActivity extends Rules {
           if (s.enabled() && !radio.allowed()) s.enable(false);
           serial = 0;
           page.removeAllViews();
-          ((TextView) findViewById(R.id.title)).setText(screen);
-          findViewById(R.id.back).setVisibility(screen == app_name ? View.GONE : View.VISIBLE);
-          if (screen == rules) listRules();
+          chrome(screen);
+          findViewById(R.id.create).setOnClickListener(v -> openRule(0, false));
+          if (screen == more) extras();
+          else if (screen == rules) listRules();
           else if (screen == edit || screen == new_rule) editor();
           else if (screen == test) simulate();
           else if (screen == settings) preferences();
@@ -140,7 +143,20 @@ public final class MainActivity extends Rules {
 
   private void toggle() {
     Switch master = add(new Switch(this));
-    master.setText(automation);
+    if (screen == app_name) {
+      String state = t(s.enabled() ? running : paused);
+      int count = (int) s.count("SELECT count(*) FROM rules WHERE active=1");
+      master.setText(getResources().getQuantityString(R.plurals.rule_count, count, state, count));
+      master.setTextSize(16);
+      master.setTextColor(getColor(s.enabled() ? accent : ink));
+      master.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+      master.setCompoundDrawablesRelative(
+          glyph(s.enabled() ? ic_tick : ic_warn, s.enabled() ? accent : muted, 24),
+          null,
+          null,
+          null);
+      master.setCompoundDrawablePadding(dp(8));
+    } else master.setText(automation);
     master.setMinHeight(dp(48));
     master.setChecked(s.enabled());
     master.setOnClickListener(
@@ -160,33 +176,160 @@ public final class MainActivity extends Rules {
                         render();
                       });
                 }));
-    line(
-        status,
-        t(
-            !radio.allowed()
-                ? missing
-                : !s.enabled()
-                    ? off
-                    : s.count("SELECT count(*) FROM rules WHERE active=1") == 0
-                        ? unconfigured
-                        : on));
+    if (screen != app_name)
+      line(
+          status,
+          t(
+              !radio.allowed()
+                  ? missing
+                  : !s.enabled()
+                      ? off
+                      : s.count("SELECT count(*) FROM rules WHERE active=1") == 0
+                          ? unconfigured
+                          : on));
   }
 
   private void dashboard() {
     card();
+    box.setBackground(rounded(s.enabled() ? mint : surface, 16));
+    LinearLayout parent = box;
+    box = row();
     toggle();
+    box = parent;
     if (!radio.allowed()) button(permissions, this::grant);
-    else line(permissions, t(available));
+    box = page;
+    boolean monthly = prefs.getBoolean("monthly", false);
+    LinearLayout period = row();
+    label(period, t(today) + " /", 20, ink, true, false);
+    TextView choice = label(period, t(monthly ? month : lifetime), 20, accent, true, false);
+    choice.setMinHeight(dp(52));
+    choice.setGravity(Gravity.CENTER_VERTICAL);
+    choice.setPaintFlags(choice.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+    choice.setCompoundDrawablesRelative(null, null, glyph(ic_down, accent, 20), null);
+    choice.setOnClickListener(
+        v ->
+            new AlertDialog.Builder(this)
+                .setItems(
+                    new String[] {t(lifetime), t(month)},
+                    (d, i) -> {
+                      prefs.edit().putBoolean("monthly", i == 1).apply();
+                      render();
+                    })
+                .show());
+    java.time.LocalDate date = java.time.LocalDate.now();
+    java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+    long start = date.atStartOfDay(zone).toInstant().toEpochMilli();
+    long firstDay = date.withDayOfMonth(1).atStartOfDay(zone).toInstant().toEpochMilli();
+    String[] keys = {"relevant", "SENT", "", "FAILED"};
+    int[] titles = {inbound, outbound, queue, failures};
+    int[] icons = {ic_mail, ic_plane, ic_clock, ic_warn};
+    int[] colors = {ink, accent, blue, danger};
+    LinearLayout pair = null;
+    boolean compact =
+        getResources().getConfiguration().screenWidthDp < 360
+            || getResources().getConfiguration().fontScale > 1.15f;
+    for (int i = 0; i < 4; i++) {
+      if (i % 2 == 0 || compact) pair = row();
+      String k = keys[i];
+      long a = i == 2 ? waiting(start) : s.period(k, date, false);
+      long b =
+          i == 2 ? waiting(monthly ? firstDay : 0) : monthly ? s.period(k, date, true) : s.stat(k);
+      LinearLayout tile = new LinearLayout(this);
+      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
+      lp.setMargins(dp(3), dp(4), dp(3), dp(4));
+      pair.addView(tile, lp);
+      tile.setBackgroundResource(R.drawable.card);
+      tile.setGravity(Gravity.CENTER_VERTICAL);
+      tile.setPadding(dp(6), dp(9), dp(4), dp(9));
+      label(tile, "", 12, ink, false, false)
+          .setCompoundDrawables(glyph(icons[i], colors[i], 23), null, null, null);
+      LinearLayout column = new LinearLayout(this);
+      column.setOrientation(LinearLayout.VERTICAL);
+      tile.addView(column, new LinearLayout.LayoutParams(0, -2, 1));
+      label(column, t(titles[i]), 14, muted, false, false);
+      android.text.SpannableString numbers = new android.text.SpannableString(a + " / " + b);
+      int split = String.valueOf(a).length();
+      numbers.setSpan(new android.text.style.RelativeSizeSpan(.72f), split, numbers.length(), 0);
+      numbers.setSpan(
+          new android.text.style.ForegroundColorSpan(getColor(muted)), split, numbers.length(), 0);
+      TextView count = label(column, "", 22, ink, true, false);
+      count.setText(numbers);
+      count.setPadding(dp(5), 0, 0, dp(4));
+      int target = i == 2 ? queue : log;
+      int filter = i == 3 ? 3 : i == 1 ? 2 : 0;
+      tile.setOnClickListener(
+          v -> {
+            filterIndex = filter;
+            go(target);
+          });
+    }
+    LinearLayout recentRow = row();
+    recentRow.setPadding(0, dp(12), 0, 0);
+    label(recentRow, t(recent), 19, ink, true, true);
+    TextView all = label(recentRow, t(all_events), 16, accent, true, false);
+    all.setGravity(Gravity.CENTER);
+    all.setMinHeight(dp(48));
+    all.setOnClickListener(
+        v -> {
+          filterIndex = 0;
+          go(log);
+        });
+    try (Cursor c =
+        s.rows(
+            "SELECT ts,kind,name FROM "
+                + s.history()
+                + " WHERE kind NOT IN ('match','REQUESTED') ORDER BY id DESC LIMIT 4")) {
+      if (c.getCount() == 0) text(t(empty));
+      while (c.moveToNext()) {
+        String kind = c.getString(1);
+        boolean success = kind.equals("SENT") || kind.equals("DELIVERED");
+        boolean issue =
+            kind.equals("FAILED")
+                || kind.equals("BLOCKED")
+                || kind.equals("error")
+                || kind.equals("UNCERTAIN");
+        LinearLayout l = row();
+        TextView entry = label(l, c.getString(2) + "\n" + status(kind), 16, ink, false, true);
+        entry.setCompoundDrawablesRelative(
+            glyph(
+                success ? ic_tick : issue ? ic_warn : ic_clock,
+                success ? accent : issue ? danger : muted,
+                22),
+            null,
+            null,
+            null);
+        long ts = c.getLong(0);
+        label(
+            l,
+            ts >= start
+                ? android.text.format.DateFormat.getTimeFormat(this).format(new Date(ts))
+                : android.text.format.DateFormat.getDateFormat(this).format(new Date(ts)),
+            13,
+            muted,
+            false,
+            false);
+      }
+    }
+  }
+
+  private long waiting(long since) {
+    return s.count(
+        "SELECT count(*) FROM outbox WHERE status IN ('QUEUED','RETRY','REQUESTED') AND created>=?",
+        since);
+  }
+
+  private void extras() {
+    card();
+    for (int id : new int[] {test, queue, settings, diagnostics, about}) button(id, () -> go(id));
+    card();
+    line(permissions, t(radio.allowed() ? available : missing));
     line(active, s.count("SELECT count(*) FROM rules WHERE active=1"));
     line(inactive, s.count("SELECT count(*) FROM rules WHERE active=0"));
-    card();
-    for (int id : new int[] {rules, test, log, queue, settings, diagnostics, about})
-      button(id, () -> go(id));
-    card();
     line(relevant, s.stat("relevant"));
     line(actions, s.stat("actions"));
     for (String k : new String[] {"SENT", "FAILED", "BLOCKED"}) text(status(k) + "   " + s.stat(k));
     line(last, time(s.stat("activity")));
+    text(t(stats_help));
     button(refresh, this::render);
   }
 

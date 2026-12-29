@@ -1,5 +1,11 @@
 # SMS AutoResponder
 
+## Bediening vanaf versie 1.1
+
+Op Home wissel je met **Altijd** tussen het totaal en **Deze maand**. Links van de schuine streep staat vandaag. Ontvangen telt sms-berichten die een regel raken. De wachtrij telt nog openstaande berichten naar aanmaakdatum. De dag- en maandtellers beginnen bij de update en werken ook zonder logboek. Het logboek wissen laat de tellers intact.
+
+Tik op een regelkaart om te bewerken, op de drie puntjes voor extra acties of op **+** voor een nieuwe regel. Onder **Meer** staan onder andere simulatie, wachtrij en diagnostiek. Met het pictogram naast het tandwiel kies je licht, donker of het systeemthema.
+
 SMS AutoResponder koppelt een inkomende sms aan een vaste actie op Android 8.0 of hoger. De app werkt lokaal met Java, native Views, SQLite en de sms-functie van het toestel. Er is geen account, root, wifi of mobiel internet nodig. Voor echte sms-verzending zijn een geschikte SIM, sms-dienst en bereik vereist. De provider kan per segment kosten rekenen.
 
 ![Regeleditor op de Android 8-emulator](docs/editor-api26.png)

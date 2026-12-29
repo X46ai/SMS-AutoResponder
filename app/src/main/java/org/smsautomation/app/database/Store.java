@@ -362,6 +362,21 @@ public final class Store extends SQLiteOpenHelper {
 
   public void inc(String key) {
     put(key, stat(key) + 1);
+    if (key.equals("relevant") || key.equals("FAILED") || key.equals("SENT")) {
+      java.time.LocalDate now = java.time.LocalDate.now();
+      for (boolean month : new boolean[] {false, true}) {
+        String prefix = key + (month ? ".month" : ".day");
+        long stamp = (month ? now.withDayOfMonth(1) : now).toEpochDay();
+        put(prefix, period(key, now, month) + 1);
+        put(prefix + ".date", stamp);
+      }
+    }
+  }
+
+  public long period(String key, java.time.LocalDate date, boolean month) {
+    String prefix = key + (month ? ".month" : ".day");
+    long stamp = (month ? date.withDayOfMonth(1) : date).toEpochDay();
+    return stat(prefix + ".date") == stamp ? stat(prefix) : 0;
   }
 
   public void log(String kind, String name, String dest, String status, String error, int attempt) {

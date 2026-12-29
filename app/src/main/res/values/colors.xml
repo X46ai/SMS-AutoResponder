@@ -1,1 +1,12 @@
-<resources><color name="background">#EDF3F2</color><color name="surface">#FFFFFF</color><color name="accent">#00635C</color></resources>
+<resources>
+    <color name="background">#EDF3FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="accent">#087733</color>
+    <color name="navy">#0A2042</color>
+    <color name="ink">#10203B</color>
+    <color name="muted">#506078</color>
+    <color name="mint">#D8F7E5</color>
+    <color name="edge">#DAE4EF</color>
+    <color name="danger">#C2293D</color>
+    <color name="blue">#2466BF</color>
+</resources>
