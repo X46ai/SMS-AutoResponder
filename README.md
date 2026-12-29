@@ -86,14 +86,12 @@ Het project heeft één appmodule. De Java-packages verdelen schermen, ontvangst
 
 Versie [1.0.0](https://github.com/X46ai/SMS-AutoResponder/releases/tag/v1.0.0) is lokaal ondertekend en daarna gepubliceerd. [Verify original APK](https://github.com/X46ai/SMS-AutoResponder/actions/workflows/verify.yml) bouwt commit `9623d540cef2f077e1b74f1936b6ee6a2f9767f1` opnieuw, downloadt de gepubliceerde APK en controleert de SHA-256, Android-handtekening en het certificaat. Daarna vergelijkt het alle uitgepakte bestanden behalve de drie v1-handtekeningbestanden. ZIP-metadata en de aparte Android-handtekeningblokken vallen buiten de inhoudsvergelijking. Dit is een controle achteraf.
 
-Voor nieuwe versies gebruikt de workflow op tags zoals `v1.0.1` de broncode van de tag. Verhoog eerst versionCode en versionName. Beperk het maken van releasetags en het wijzigen van workflows tot vertrouwde beheerders. Controleer de commit voordat je tagt. De publicatiestap vereist vier Actions Secrets voor de oorspronkelijke PKCS12-sleutel.
+Voor nieuwe versies gebruikt de workflow op tags zoals `v1.0.1` de broncode van de tag. Verhoog eerst versionCode en versionName. Beperk het maken van releasetags en het wijzigen van workflows tot vertrouwde beheerders. Controleer de commit voordat je tagt. De publicatiestap vereist twee Actions Secrets voor de oorspronkelijke PKCS12-sleutel.
 
 | Secret | Inhoud |
 |---|---|
 | KEYSTORE_BASE64 | Base64 van de volledige PKCS12 |
-| KEYSTORE_PASSWORD | Wachtwoord van de keystore |
-| KEY_ALIAS | Alias van de bestaande sleutel |
-| KEY_PASSWORD | Wachtwoord van de sleutel |
+| KEYSTORE_PASSWORD | Gedeeld wachtwoord voor de keystore en de sleutel met alias `sms` |
 
 Bewaar een afzonderlijke versleutelde back-up. GitHub Secrets kunnen niet worden teruggelezen. Gradle, tests en lint draaien in een aparte job zonder de sleutel. Publicatie vereist een overeenkomende versie en hetzelfde ondertekeningscertificaat als 1.0.0. SHA-256 van het certificaat is `3e459d2ddf11d0e313d3543321871300e5ef8a31236264d1c9f7027644a42b5e`.
 

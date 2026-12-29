@@ -54,16 +54,14 @@ jobs:
         env:
           STORE: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-          ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -eu
-          : "${STORE:?Missing KEYSTORE_BASE64}" "${STORE_PASS:?Missing KEYSTORE_PASSWORD}" "${ALIAS:?Missing KEY_ALIAS}" "${KEY_PASS:?Missing KEY_PASSWORD}"
+          : "${STORE:?Missing KEYSTORE_BASE64}" "${STORE_PASS:?Missing KEYSTORE_PASSWORD}"
           umask 077
           key=$(mktemp)
           trap 'rm -f "$key"' EXIT
           printf %s "$STORE" | base64 -d > "$key"
-          "$TOOLS/apksigner" sign --ks "$key" --ks-type PKCS12 --ks-key-alias "$ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out "$APK" app-release-unsigned.apk
+          "$TOOLS/apksigner" sign --ks "$key" --ks-type PKCS12 --ks-key-alias sms --ks-pass env:STORE_PASS --key-pass env:STORE_PASS --out "$APK" app-release-unsigned.apk
       - name: Check certificate and checksum
         run: |
           "$TOOLS/apksigner" verify --print-certs "$APK" > cert

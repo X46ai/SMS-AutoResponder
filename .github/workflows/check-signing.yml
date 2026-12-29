@@ -1,0 +1,33 @@
+name: Check signing secrets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-signing.yml', '.github/workflows/release.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test signing and verify the original certificate
+        shell: bash
+        env:
+          STORE: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          set -eu
+          : "${STORE:?Missing KEYSTORE_BASE64}" "${STORE_PASS:?Missing KEYSTORE_PASSWORD}"
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          cd "$dir"
+          printf %s "$STORE" | base64 -d > key.p12
+          unset STORE
+          keytool -exportcert -alias sms -storetype PKCS12 -keystore key.p12 -storepass:env STORE_PASS -file cert.der
+          echo '3e459d2ddf11d0e313d3543321871300e5ef8a31236264d1c9f7027644a42b5e  cert.der' | sha256sum -c -
+          echo 'SMS AutoResponder signing check' > check.txt
+          jar cf check.jar check.txt
+          jarsigner -keystore key.p12 -storetype PKCS12 -storepass:env STORE_PASS -keypass:env STORE_PASS check.jar sms
+          unset STORE_PASS
+          jarsigner -verify check.jar
