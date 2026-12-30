@@ -22,7 +22,7 @@ Android of Google Play Protect kan installatie of sms-rechten beperken, ook via 
 
 <img src="docs/home.png" width="31%" alt="Hoofdscherm met actieve automatisering"> <img src="docs/rules.png" width="31%" alt="Twee actieve sms-regels"> <img src="docs/settings.png" width="31%" alt="Instellingen met automatisering en verwerking vóór de eerste ontgrendeling ingeschakeld">
 
-*Versie 1.2 bèta met voorbeeldgegevens. Bij een nieuwe installatie staat automatisering uit.*
+*Versie 1.2 met voorbeeldgegevens. Bij een nieuwe installatie staat automatisering uit.*
 
 1. Voeg onder **Regels** een zoektekst, bestemmingsnummer en uitgaand bericht toe. Standaard kan iedere afzender de regel activeren. Je kunt ook één afzender kiezen.
 2. Probeer de regel via **Meer → Regels testen**. De test verstuurt geen sms.
@@ -32,7 +32,7 @@ De app verstuurt alleen je vooraf ingestelde tekst. Je provider kan per sms-deel
 
 ## Goed om te weten
 
-- **Achtergrondwerking** · Android activeert de app automatisch wanneer een sms binnenkomt, ook wanneer de app gesloten is. Alleen na handmatig geforceerd stoppen via de Android-instellingen moet je de app opnieuw openen. Controleer onder **Meer → Diagnostiek** of Android bij langdurig ongebruik machtigingen kan intrekken.
+- **Achtergrondwerking** · Android activeert de app automatisch wanneer een sms binnenkomt, ook wanneer de app gesloten is. Alleen na handmatig geforceerd stoppen via de Android-instellingen moet je de app opnieuw openen. Zet in Android **App beheren indien ongebruikt** uit via **Meer → Diagnostiek → Android-instellingen openen**. Anders kan Android de sms-machtigingen intrekken.
 - **Na een herstart** · Verwerking vóór de eerste ontgrendeling is optioneel. Actieve regels en nummers zijn dan eerder toegankelijk voor de app. Sommige toestellen stellen sms-ontvangst alsnog uit.
 - **Back-ups** · Kies bij JSON-export en import regels, instellingen en logboek. Bewaar het bestand veilig. Het is onversleuteld en kan telefoonnummers en berichtinhoud bevatten.
 - **Veiligheid** · Afzenders en berichten kunnen worden vervalst. Gebruik een sms-regel nooit als enige beveiliging voor toegang of kritieke systemen.

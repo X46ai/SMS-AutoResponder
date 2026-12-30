@@ -1,5 +1,11 @@
 # Wijzigingen
 
+## 1.2.0
+
+- Regels staan altijd op prioriteit. Sleep een kaart om de volgorde te wijzigen.
+- Bij de eerste start en in Diagnostiek staat hoe je automatische intrekking van sms-machtigingen voorkomt.
+- Inclusief de wijzigingen van beide bèta’s hieronder.
+
 ## 1.2.0-beta.2
 
 - Nieuw pictogram, vereenvoudigde navigatie en slepen met de hele regelkaart.

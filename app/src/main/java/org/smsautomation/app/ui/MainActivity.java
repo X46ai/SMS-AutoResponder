@@ -37,12 +37,24 @@ public final class MainActivity extends Rules {
       duplicateMode = b.getBoolean("copy");
       offset = b.getInt("offset");
       filterIndex = b.getInt("filter");
-      byName = b.getBoolean("sort");
     }
     findViewById(R.id.back).setOnClickListener(v -> backPage());
     if (Build.VERSION.SDK_INT >= 33)
       getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::backPage);
     render();
+    if (!prefs.getBoolean("unusedTipSeen", false)) {
+      new AlertDialog.Builder(this)
+          .setTitle(unused_apps)
+          .setMessage(unused_tip)
+          .setPositiveButton(open_android, (d, i) -> unused())
+          .setNegativeButton(android.R.string.ok, null)
+          .setOnDismissListener(
+              d -> {
+                if (!isChangingConfigurations())
+                  prefs.edit().putBoolean("unusedTipSeen", true).apply();
+              })
+          .show();
+    }
     safe(
         () -> {
           if (s.count("SELECT count(*) FROM received_events WHERE body IS NOT NULL") > 0
@@ -69,7 +81,6 @@ public final class MainActivity extends Rules {
     b.putBoolean("copy", duplicateMode);
     b.putInt("offset", offset);
     b.putInt("filter", filterIndex);
-    b.putBoolean("sort", byName);
   }
 
   // API 33+ uses the native dispatcher registered in onCreate. Older versions require this
@@ -403,7 +414,8 @@ public final class MainActivity extends Rules {
     permissionLine(inbound, Manifest.permission.RECEIVE_SMS);
     permissionLine(outbound, Manifest.permission.SEND_SMS);
     permissionLine(sim, Manifest.permission.READ_PHONE_STATE);
-    button(unused_apps, this::unused);
+    text(t(unused_tip));
+    button(open_android, this::unused);
     line(automation, yes(s.enabled()));
     line(active, s.count("SELECT count(*) FROM rules WHERE active=1"));
     line(inactive, s.count("SELECT count(*) FROM rules WHERE active=0"));

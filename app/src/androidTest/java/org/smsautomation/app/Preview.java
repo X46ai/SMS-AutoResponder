@@ -63,6 +63,7 @@ final class Preview {
     s.log("RECEIVED", "", "", "", "", 0);
     s.log("SENT", "Alarm", "+31600000001", "SENT", "", 1);
     s.log("DELIVERED", "Alarm", "+31600000001", "DELIVERED", "", 1);
+    c.getSharedPreferences("ui", 0).edit().putBoolean("unusedTipSeen", true).apply();
     activity =
         runner.startActivitySync(
             new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

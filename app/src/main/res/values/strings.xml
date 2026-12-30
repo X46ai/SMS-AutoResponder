@@ -23,8 +23,6 @@
     <string name="edit">Edit</string>
     <string name="duplicate">Duplicate</string>
     <string name="delete">Delete permanently</string>
-    <string name="sort">Sort by name</string>
-    <string name="sort_order">Sort by priority</string>
     <string name="name">Rule name</string>
     <string name="query">Search text</string>
     <string name="method">Match method</string>
@@ -161,6 +159,8 @@
     <string name="sms_multi">%1$d/%2$d  SMS ×%3$d</string>
     <string name="permission_missing">%1$s · Grant permission</string>
     <string name="unused_apps">Manage permissions when unused</string>
+    <string name="unused_tip">Turn off “Manage app if unused” if available. Otherwise, Android may revoke SMS permissions if you do not open the app for a long time. Automation will then stop.</string>
+    <string name="open_android">Open Android settings</string>
     <string name="battery_menu">Battery optimisation settings</string>
     <string name="doze_info">Rule cooldowns also work while idle. Battery optimisation can delay retries while the phone is idle. You can change this in Android settings.</string>
     <string name="components">Choose what to include</string>

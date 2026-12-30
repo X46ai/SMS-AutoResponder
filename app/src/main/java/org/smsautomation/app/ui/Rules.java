@@ -14,7 +14,7 @@ import org.smsautomation.app.queue.Dispatch;
 
 abstract class Rules extends Panels {
   long editing;
-  boolean duplicateMode, byName;
+  boolean duplicateMode;
   int offset;
   static final int PAGE = 20;
 
@@ -53,21 +53,11 @@ abstract class Rules extends Panels {
 
   void listRules() {
     box = page;
-    button(
-        byName ? sort_order : sort,
-        () -> {
-          byName = !byName;
-          offset = 0;
-          render();
-        });
-    String order = byName ? "title COLLATE NOCASE,id" : "priority,id";
     try (Cursor c =
         s.rows(
             "SELECT id,data,runs,last FROM "
                 + s.ruleList()
-                + " ORDER BY "
-                + order
-                + " LIMIT ? OFFSET ?",
+                + " ORDER BY priority,id LIMIT ? OFFSET ?",
             PAGE,
             offset)) {
       while (c.moveToNext()) {
@@ -77,7 +67,7 @@ abstract class Rules extends Panels {
         LinearLayout panel = box;
         LinearLayout header = row();
         TextView nameView = label(header, r.name(), 18, ink, true, true);
-        if (!byName) draggable(panel, header, id, offset + c.getPosition());
+        draggable(panel, header, id, offset + c.getPosition());
         if (!r.active()) {
           android.graphics.ColorMatrix matrix = new android.graphics.ColorMatrix();
           matrix.setSaturation(0);
@@ -181,7 +171,7 @@ abstract class Rules extends Panels {
             if (y < dp(55)) scroll.scrollBy(0, -dp(12));
             if (y > scroll.getHeight() - dp(55)) scroll.scrollBy(0, dp(12));
             int from = page.indexOfChild(source);
-            for (int i = 1; i < page.getChildCount(); i++) {
+            for (int i = 0; i < page.getChildCount(); i++) {
               View child = page.getChildAt(i);
               if (!(child.getTag() instanceof Long) || child == source) continue;
               if (e.getY() >= child.getTop() && e.getY() < child.getBottom()) {
@@ -197,7 +187,7 @@ abstract class Rules extends Panels {
               }
             }
           } else if (e.getAction() == DragEvent.ACTION_DROP) {
-            int target = offset + page.indexOfChild(source) - 1;
+            int target = offset + page.indexOfChild(source);
             long key = (Long) source.getTag();
             page.post(() -> safe(() -> moveRule(key, target)));
           } else if (e.getAction() == DragEvent.ACTION_DRAG_ENDED && !e.getResult())

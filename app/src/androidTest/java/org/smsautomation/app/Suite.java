@@ -132,6 +132,8 @@ public final class Suite extends Instrumentation {
                   throw new AssertionError("Unicode");
                 a.findViewById(R.id.back).performClick();
                 if (findLabel(page, "Counter") == null) throw new AssertionError("Rule autosave");
+                if (!(((android.view.ViewGroup) page).getChildAt(0).getTag() instanceof Long))
+                  throw new AssertionError("The first row must be a draggable rule");
                 a.finish();
               });
         } else DeviceChecks.check(getTargetContext(), cases[i]);

@@ -23,8 +23,6 @@
     <string name="edit">Bewerken</string>
     <string name="duplicate">Dupliceren</string>
     <string name="delete">Definitief verwijderen</string>
-    <string name="sort">Sorteren op naam</string>
-    <string name="sort_order">Sorteren op prioriteit</string>
     <string name="name">Regelnaam</string>
     <string name="query">Zoektekst</string>
     <string name="method">Zoekmethode</string>
@@ -161,6 +159,8 @@
     <string name="sms_multi">%1$d/%2$d  SMS ×%3$d</string>
     <string name="permission_missing">%1$s · Machtiging geven</string>
     <string name="unused_apps">App beheren indien ongebruikt</string>
+    <string name="unused_tip">Zet ‘App beheren indien ongebruikt’ uit als deze optie beschikbaar is. Anders kan Android de sms-machtigingen intrekken als je de app lange tijd niet opent. Automatisering stopt dan.</string>
+    <string name="open_android">Android-instellingen openen</string>
     <string name="battery_menu">Batterijoptimalisatie aanpassen</string>
     <string name="doze_info">De wachttijd tussen activaties werkt ook in rust. Batterijoptimalisatie kan herhaalpogingen uitstellen als je telefoon in rust is. Je kunt dit aanpassen in Android.</string>
     <string name="components">Kies onderdelen</string>
