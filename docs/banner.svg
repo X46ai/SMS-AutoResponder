@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="500" viewBox="0 0 1500 500">
+<rect width="1500" height="500" fill="#041329"/>
+<g fill="none" stroke="#0A3446" stroke-width="3"><circle cx="1610" cy="250" r="220"/><circle cx="1610" cy="250" r="270"/><circle cx="1610" cy="250" r="320"/></g>
+<g transform="translate(20 30) scale(4.3)">
+<path d="M29,21H71C79,21 85,27 85,35V59C85,67 79,73 71,73H38L26,82Q21,85 23,79L25,72Q15,69 15,59V35C15,27 21,21 29,21Z" fill="#13EDD2"/>
+<path d="M46,37Q75,35 74,60C74,63 70,64 69,61Q65,47 46,49V55Q46,59 42,56L27,45Q25,43 27,42L42,30Q46,28 46,32Z" fill="#041329"/>
+<path d="M49,61A6.2,6.2 0,0 1,60,56M61,58A6.2,6.2 0,0 1,50,64M52.6,62L55,56.5L57.4,62M53.6,60.5H56.4" fill="none" stroke="#041329" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60,54L60.6,57L57.7,56.2ZM50,66L49.4,63L52.3,63.8Z" fill="#041329"/>
+</g>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="425" y="238" font-size="94" font-weight="700" fill="#fff" textLength="990" lengthAdjust="spacingAndGlyphs"><tspan fill="#13EDD2">SMS</tspan> AutoResponder</text>
+<text x="425" y="316" font-size="48" fill="#C5DDF4">Offline SMS automation for Android</text>
+</g></svg>

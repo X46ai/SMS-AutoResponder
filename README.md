@@ -1,4 +1,10 @@
-# SMS AutoResponder
+![SMS AutoResponder](docs/banner.svg)
+
+**Aanbevolen voor Android** · [Installeer Obtainium](https://obtainium.imranr.dev/) en [voeg SMS AutoResponder toe aan Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FX46ai%2FSMS-AutoResponder). Schakel pre-releases in als je de bèta wilt ontvangen. Obtainium volgt de ondertekende APK’s op GitHub. Google Play Protect of je toestel kan installatie of sms-rechten beperken, ook via Obtainium.
+
+<img src="docs/home.png" width="31%" alt="Hoofdscherm"> <img src="docs/rules.png" width="31%" alt="Automatiseringsregels"> <img src="docs/settings.png" width="31%" alt="Instellingen">
+
+*Android 8-emulator met voorbeeldgegevens.*
 
 ## Bediening in 1.2 bèta
 
@@ -6,14 +12,14 @@ Op Home wissel je tussen **Altijd** en **Deze maand**. Ontvangen, Verzonden en M
 
 Tik op een regel om te bewerken, dupliceren of verwijderen. Houd in de prioriteitsweergave een kaart vast en sleep naar de gewenste positie. Onder **Meer** staan onder andere simulatie, wachtrij en diagnostiek. De themaknop wisselt tussen systeem, licht en donker.
 
-SMS AutoResponder koppelt een inkomende sms aan een vaste actie op Android 8.0 of hoger. De app werkt lokaal met Java, native Views, SQLite en de sms-functie van het toestel. Er is geen account, root, wifi of mobiel internet nodig. Voor echte sms-verzending zijn een geschikte SIM, sms-dienst en bereik vereist. De provider kan per segment kosten rekenen.
+SMS AutoResponder koppelt een inkomende sms aan een vaste actie op Android 8.0 of hoger. De app werkt lokaal met Java, native Views, SQLite en de sms-functie van het toestel. Er is geen account, root, wifi of mobiel internet nodig. Voor echte sms-verzending zijn een geschikte SIM, sms-dienst en bereik vereist. De provider kan per sms-deel kosten rekenen.
 
-![Regeleditor op de Android 8-emulator](docs/editor-api26.png)
+
 
 ## Een eerste regel
 
 1. Open **Regels → Regel toevoegen**. Kies een naam en vul als zoektekst `ALARM ACTIEF` in. Kies **Bevat** en laat hoofdlettergevoeligheid en afzenderfilter uit.
-2. Vul een eigen gecontroleerd bestemmingsnummer en de vaste tekst `Alarm ontvangen` in. Activeer de regel en sla op. Laat de algemene schakelaar voorlopig uit.
+2. Vul een eigen gecontroleerd bestemmingsnummer en de vaste tekst `Alarm ontvangen` in. Activeer de regel en ga terug. Geldige wijzigingen worden automatisch bewaard. Een gewijzigde actieve regel blijft uit tijdens het bewerken en wordt bij teruggaan weer actief. Laat de algemene schakelaar voorlopig uit.
 3. Open **Regels testen**. Probeer `Installatie 04 - ALARM ACTIEF - Zone 2` met twee verschillende afzenders. De simulatie toont overeenkomsten en waarom een verzending eventueel wordt overgeslagen. De optionele SIM-ID simuleert beschikbaarheid van een abonnement. Er wordt niets verzonden of gereserveerd.
 4. Controleer het nummer, de uitgaande SIM, sms-kosten en limieten. Geef de gevraagde sms-rechten en zet automatisering bewust aan.
 5. Controleer **Logboek**, **Wachtrij** en **Diagnostiek**. Een verzendbevestiging bewijst geen aflevering.
@@ -26,10 +32,10 @@ De vijf methoden zijn bevat, exact, begint met, eindigt met en [begrensde regex]
 
 Lagere prioriteitsgetallen gaan voor. Een gelijke prioriteit wordt geordend op interne ID. De naamsortering verandert alleen de weergave. Standaard loopt iedere passende actieve regel eenmaal. In de eerste-modus stopt de selectie bij de eerste overeenkomst, ook als de veiligheidscontrole verzending blokkeert. De uitgaande tekst is uitsluitend de opgeslagen tekst.
 
-- De voortschrijdende standaardlimieten zijn 5, 30 en 100 **segmenten** per minuut, uur en 24 uur. Ook pogingen die mislukken verbruiken budget. Overschrijding blokkeert de actie.
+- De voortschrijdende standaardlimieten zijn 5, 30 en 100 **sms-delen** per minuut, uur en 24 uur. Ook pogingen die mislukken verbruiken budget. Overschrijding blokkeert de actie.
 - Een regel kan een wachttijd in seconden hebben. De app waarschuwt voor zelfactivering en blokkeert herkenbare terugkerende sms-echo’s. Andere automatische systemen kunnen alsnog lussen veroorzaken.
 - Standaard maximaal vier pogingen, met 1, 5 en 15 minuten extra wachttijd bij bewezen tijdelijke fouten. Android kan deze uitstellen. Bij een onzekere uitkomst nooit blind opnieuw versturen.
-- Bewerken, deactiveren of verwijderen annuleert de wachtende acties van de regel. Globaal uitschakelen of importeren annuleert alle nog niet aangevraagde automatische verzendingen. Aan Android overgedragen sms-berichten zijn niet terug te halen.
+- Bewerken, deactiveren of verwijderen annuleert de wachtende acties van de regel. Globaal uitschakelen of regels of instellingen importeren annuleert alle nog niet aangevraagde automatische verzendingen. Aan Android overgedragen sms-berichten zijn niet terug te halen.
 - Kies de standaard sms-SIM of verleen onder Instellingen toegang tot de telefoonstatus en selecteer een specifiek abonnement. Controleer dit na een SIM-wissel of import. Bij een ongeldige keuze wordt geen alternatieve SIM gebruikt.
 
 ## Installatie
@@ -40,6 +46,12 @@ Download de [ondertekende APK van GitHub Releases](https://github.com/X46ai/SMS-
 Gebruik een vertrouwde, ondertekende APK. Controleer de SHA-256 en de uitgever met `apksigner verify --print-certs bestand.apk`. Open de APK op het toestel en geef alleen de gebruikte installer zo nodig toestemming om apps te installeren. Met ADB kan ook `adb install -r app/build/outputs/apk/debug/app-debug.apk` worden gebruikt op een eigen testtoestel.
 
 De app vraagt RECEIVE_SMS en SEND_SMS bij activering, optioneel READ_PHONE_STATE voor de SIM-lijst. RECEIVE_BOOT_COMPLETED ondersteunt herstel en persistente jobs. Android 10 en hoger kunnen sms-rechten beperken tot door de installer toegestane apps. Een runtimeverzoek kan dat niet opheffen. Zie [platformbeperkingen](docs/limitations.md). De app vraagt geen standaard-smsrol.
+
+## Langdurig gebruik
+
+Open **Meer → Diagnostiek** voor ontbrekende rechten en het Android-beheer van ongebruikte apps. Alleen de gebruiker of een bevoegde installer kan [automatische intrekking](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/core/java/android/content/pm/PackageManager.java) aanpassen. Controleer deze instelling als je de app zelden opent.
+
+Android geeft [geplande taken](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/apex/jobscheduler/framework/java/android/app/job/JobInfo.java) een minimale wachttijd. Er bestaat geen vaste tijd waarna een batterijuitzondering nodig is. Bij ingestelde wachttijden vanaf één minuut toont de app bij actieve optimalisatie een melding. Alleen geplande herhaalpogingen kunnen hierdoor later plaatsvinden. De wachttijd tussen activaties wordt bij ontvangst gecontroleerd en vereist geen achtergrondtaak.
 
 ## Bouwen vanuit broncode
 
@@ -74,7 +86,7 @@ apksigner sign --ks /veilig/sms.jks --ks-key-alias sms --out SMS-AutoResponder.a
 apksigner verify --verbose --print-certs SMS-AutoResponder.apk
 ```
 
-De release- en debugversies delen hun application ID. Android weigert een update met een andere sleutel. Exporteer eerst relevante instellingen als herinstallatie nodig is. JSON-export is onversleuteld. Gebruik een vertrouwde lokale map. Bij import kan de gebruiker regels aanvullen of vervangen. Geïmporteerde regels blijven uit tot beoordeling.
+De release- en debugversies delen hun application ID. Android weigert een update met een andere sleutel. Exporteer eerst relevante instellingen als herinstallatie nodig is. JSON-export is onversleuteld. Gebruik een vertrouwde lokale map. Bij import kan de gebruiker regels aanvullen of vervangen. Kies bij export en import afzonderlijk regels, instellingen en logboek. Het logboek bevat ook eventuele opgeslagen berichtinhoud. Actieve regels herstellen vereist bevestiging. Controleer bij import de SIM en de kosten. Zie [JSON-formaat](docs/json.md) voor de limiet van 8 MiB en de gegevens die lokaal blijven.
 
 ## Achtergrond en onderhoud
 

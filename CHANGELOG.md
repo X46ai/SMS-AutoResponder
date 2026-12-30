@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 1.2.0-beta.2
+
+- Nieuw pictogram, vereenvoudigde navigatie en slepen met de hele regelkaart.
+- Automatisch bewaarde regels, live sms-teller en SIM-keuze na toestemming.
+- Schakelaars, aanklikbare machtigingen en snelkoppelingen naar Android-beheer.
+- Logboek standaard 31 dagen, zonder maximumaantal gebeurtenissen. Selectieve JSON-back-up en herstel inclusief logboek.
+
 ## 1.2.0-beta.1
 
 - Dashboard op basis van het logboek, één wachtrijcijfer en een eigen filter voor ontvangen sms-berichten.
