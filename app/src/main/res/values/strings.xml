@@ -11,7 +11,7 @@
     <string name="permission_info">Receive SMS reads new messages. Send SMS is needed for automatic actions. Your installer may restrict these permissions.</string>
     <string name="phone">Allow SIM selection</string>
     <string name="phone_info">Phone status is needed to list and verify the selected SIM.</string>
-    <string name="risk">Anyone can trigger rules. SMS messages can be spoofed. Never rely on SMS alone for access or safety. Each segment may cost money.</string>
+    <string name="risk">Anyone can trigger rules. SMS messages can be spoofed. Never rely on SMS alone for access or safety. Each SMS part may cost money.</string>
     <string name="off_warning">Turning off cancels all pending automatic messages.</string>
     <string name="on">Enabled</string>
     <string name="off">Disabled</string>
@@ -42,8 +42,6 @@
     <string name="runs">Runs</string>
     <string name="last_run">Last execution</string>
     <string name="enabled">Rule enabled</string>
-    <string name="save">Save</string>
-    <string name="segments">Estimated segments</string>
     <string name="premium">Possible paid service number. Explicitly allow this destination and possible extra charges?</string>
     <string name="loop">The outgoing text matches a rule. Other automated systems can cause a loop. Save anyway?</string>
     <string name="invalid">Check all fields, destination, search pattern, retry intervals and limits.</string>
@@ -58,17 +56,14 @@
     <string name="cancel_send">Cancel message</string>
     <string name="retry">Retry manually</string>
     <string name="retry_warning">This may send a duplicate, including already sent parts. Charges may apply. Continue?</string>
-    <string name="first">Only first matching rule</string>
     <string name="auto_retry">Retry safe temporary failures</string>
     <string name="attempts">Maximum attempts (1–10)</string>
     <string name="delays">Wait before attempt %1$d (min)</string>
-    <string name="minute">Segments per minute (1–60)</string>
-    <string name="hour">Segments per hour (up to 500)</string>
-    <string name="day">Segments per 24 hours (up to 2000)</string>
+    <string name="minute">SMS parts per minute (1–60)</string>
+    <string name="hour">SMS parts per hour (up to 500)</string>
+    <string name="day">SMS parts per 24 hours (up to 2000)</string>
     <string name="logging">Keep event log</string>
     <string name="content">Store incoming text and sender of matches</string>
-    <string name="days">Retention in days (1–365)</string>
-    <string name="records">Maximum log entries (1–100000)</string>
     <string name="theme">Theme</string>
     <string name="defaults">Defaults for new rules</string>
     <string name="direct">Process before first unlock</string>
@@ -76,10 +71,8 @@
     <string name="clear">Clear log</string>
     <string name="erase">Erase all app data</string>
     <string name="export_rules">Export JSON</string>
-    <string name="export_log">Export JSON with log</string>
     <string name="import_rules">Import JSON</string>
     <string name="sensitive_file">This file contains private data. Choose a trusted local folder.</string>
-    <string name="review">Review import. Automation will stop and pending actions will be cancelled. New rules stay off. Check every SIM and number before enabling.</string>
     <string name="add">Add unique rules</string>
     <string name="replace">Replace rules</string>
     <string name="done">Completed</string>
@@ -96,9 +89,7 @@
     <string name="pending">Pending messages</string>
     <string name="limitations">After force stop, reopen the app. Permissions may expire. Android can delay retries and SMS before unlock. If messages are missed, check background limits and auto-start on Samsung, Xiaomi, Oppo, OnePlus or Huawei. Delivery depends on the network.</string>
     <string name="privacy">MIT license · Offline Java application. No Internet, analytics or tracking. Rules and activity are stored locally. Incoming text is processed temporarily unless content logging is enabled. Android and your carrier may keep SMS records. Exported files remain under your control.</string>
-    <string name="status">Status</string>
     <string name="available">Confirmed available</string>
-    <string name="missing">Permission missing</string>
     <string name="unconfigured">Not configured</string>
     <string name="unknown">Unknown</string>
     <string name="restriction">Possible system restriction</string>
@@ -163,5 +154,17 @@
         <item>Delivery failed</item>
     </string-array>
     <string name="simulated_sim">Simulate available subscription ID (optional)</string>
-    <string name="theme_value">%1$s · %2$s</string>
+    <string name="segments">SMS parts</string>
+    <string name="days">Retention in days</string>
+    <string name="first">Run only the first matching rule</string>
+    <string name="sms_single">%1$d/%2$d</string>
+    <string name="sms_multi">%1$d/%2$d  SMS ×%3$d</string>
+    <string name="permission_missing">%1$s · Grant permission</string>
+    <string name="unused_apps">Manage permissions when unused</string>
+    <string name="battery_menu">Battery optimisation settings</string>
+    <string name="doze_info">Rule cooldowns also work while idle. Battery optimisation can delay retries while the phone is idle. You can change this in Android settings.</string>
+    <string name="components">Choose what to include</string>
+    <string name="review">Automation will stop and unsent actions will be cancelled. Review the numbers and SIM cards.</string>
+    <string name="restore_states">Restore active rules? Check destinations and charges before enabling automation.</string>
+    <string name="discard_invalid">Incomplete or invalid rule. Leave and keep only the last valid version?</string>
 </resources>

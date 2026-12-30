@@ -27,8 +27,7 @@ public final class ContentLog {
 
   public static void prune(SQLiteDatabase db, Options o) {
     db.execSQL(
-        "DELETE FROM transcript WHERE ts<? OR id <= (SELECT id FROM transcript ORDER BY id DESC"
-            + " LIMIT 1 OFFSET ?)",
-        new Object[] {System.currentTimeMillis() - 86400000L * o.retention(), o.records()});
+        "DELETE FROM transcript WHERE ts<?",
+        new Object[] {System.currentTimeMillis() - 86400000L * o.retention()});
   }
 }

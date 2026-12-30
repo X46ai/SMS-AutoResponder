@@ -9,9 +9,12 @@ import org.smsautomation.app.ui.MainActivity;
 
 /** Native instrumentation runner with Android's standard test status protocol. */
 public final class Suite extends Instrumentation {
+  private boolean screenshots;
+
   @Override
   public void onCreate(Bundle b) {
     super.onCreate(b);
+    screenshots = b != null && "true".equals(b.getString("screenshots"));
     start();
   }
 
@@ -27,6 +30,15 @@ public final class Suite extends Instrumentation {
 
   @Override
   public void onStart() {
+    if (screenshots) {
+      try {
+        new Preview(this).capture();
+        finish(Activity.RESULT_OK, new Bundle());
+      } catch (Exception e) {
+        throw new AssertionError(e);
+      }
+      return;
+    }
     String[] cases = {
       "queue",
       "timeouts",
@@ -90,10 +102,8 @@ public final class Suite extends Instrumentation {
                   if (a.findViewById(R.id.back).getVisibility() != android.view.View.VISIBLE)
                     throw new AssertionError("Back");
                   if (target == R.string.settings) {
-                    if (findLabel(page, a.getString(R.string.save)) != null)
-                      throw new AssertionError("Save");
-                    android.widget.CheckBox first =
-                        (android.widget.CheckBox) findLabel(page, a.getString(R.string.first));
+                    android.widget.Switch first =
+                        (android.widget.Switch) findLabel(page, a.getString(R.string.first));
                     boolean initial = first.isChecked();
                     first.performClick();
                     if (org.smsautomation.app.database.Store.get(a).options().first() == initial)
@@ -108,6 +118,20 @@ public final class Suite extends Instrumentation {
                 if (!((android.widget.TextView) a.findViewById(R.id.title))
                     .getText()
                     .equals(a.getString(R.string.new_rule))) throw new AssertionError("New rule");
+                java.util.function.IntFunction<android.widget.EditText> field =
+                    label -> page.findViewById(findLabel(page, a.getString(label)).getLabelFor());
+                field.apply(R.string.name).setText("Counter");
+                field.apply(R.string.query).setText("ALARM");
+                field.apply(R.string.number).setText("+31600000001");
+                android.widget.EditText body = field.apply(R.string.body);
+                body.setText(new String(new char[250]).replace((char) 0, 'a'));
+                if (findLabel(page, a.getString(R.string.sms_multi, 250, 306, 2)) == null)
+                  throw new AssertionError("Multipart");
+                body.setText("漢");
+                if (findLabel(page, a.getString(R.string.sms_single, 1, 70)) == null)
+                  throw new AssertionError("Unicode");
+                a.findViewById(R.id.back).performClick();
+                if (findLabel(page, "Counter") == null) throw new AssertionError("Rule autosave");
                 a.finish();
               });
         } else DeviceChecks.check(getTargetContext(), cases[i]);

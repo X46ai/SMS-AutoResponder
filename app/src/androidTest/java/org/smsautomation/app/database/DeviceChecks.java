@@ -178,9 +178,7 @@ public final class DeviceChecks {
       }
       if (name.equals("priority")) {
         s.save(0, rule.changed(true, 0));
-        s.set(
-            new Options(
-                true, 0, false, -1, 0, true, 4, "1,5,15", 5, 30, 100, true, false, 30, 10000));
+        s.set(new Options(true, 0, false, -1, 0, true, 4, "1,5,15", 5, 30, 100, true, false, 30));
         Dispatch first = new Dispatch(s, fake, ms -> {});
         first.receive("one", "x", "alarm actief");
         run(first);
@@ -205,11 +203,24 @@ public final class DeviceChecks {
           expect(s.count("SELECT count(*) FROM rules") == 1);
         }
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        Backup.write(s, out, false);
+        Backup.write(s, out, 3);
         Codec.Import data = Backup.read(new ByteArrayInputStream(out.toByteArray()));
         expect(Backup.apply(s, data, false) == 0);
         expect(Backup.apply(s, data, true) == 1);
         expect(!s.enabled() && s.count("SELECT sum(active) FROM rules") == 0);
+        s.log("SENT", "Alarm", "+31600000001", "SENT", "", 1);
+        for (int mask = 1; mask <= 7; mask++) {
+          out.reset();
+          Backup.write(s, out, mask);
+          Codec.Import copy = Backup.read(new ByteArrayInputStream(out.toByteArray()));
+          expect(copy.mask() == mask);
+          if ((mask & 4) != 0) {
+            expect(!copy.log().isEmpty());
+            Backup.apply(s, copy.select(4), true);
+            expect(s.count("SELECT count(*) FROM " + s.history()) == copy.log().size());
+            expect(s.count("SELECT count(*) FROM rules") == 1);
+          }
+        }
         s.sql("DROP TABLE statistics");
         s.db.setVersion(1);
         return;

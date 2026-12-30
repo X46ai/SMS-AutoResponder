@@ -26,7 +26,7 @@ abstract class Panels extends Screen {
 
   Drawable glyph(int id, int color, int size) {
     Drawable d = getDrawable(id).mutate();
-    d.setTint(getColor(color));
+    if (id != R.drawable.icon) d.setTint(getColor(color));
     d.setBounds(0, 0, dp(size), dp(size));
     return d;
   }
@@ -60,8 +60,8 @@ abstract class Panels extends Screen {
     int[] icons = {ic_house, ic_tree, ic_book, ic_dots};
     boolean main = screen == app_name || screen == rules || screen == log || screen == more;
     ImageButton left = findViewById(R.id.back);
-    left.setImageResource(main ? ic_bubble : ic_arrow);
-    left.setEnabled(!main);
+    left.setImageResource(main ? R.drawable.icon : ic_arrow);
+    left.setClickable(!main);
     left.setContentDescription(main ? null : t(back));
     TextView title = findViewById(R.id.title);
     title.setText(main ? app_name : screen);
@@ -72,9 +72,6 @@ abstract class Panels extends Screen {
     mode.setImageResource(new int[] {ic_auto, ic_sun, ic_moon}[current]);
     mode.setContentDescription(t(theme) + " · " + choices[current]);
     mode.setOnClickListener(v -> setMode((current + 1) % 3));
-    View gear = findViewById(R.id.gear);
-    gear.setVisibility(main ? View.VISIBLE : View.GONE);
-    gear.setOnClickListener(v -> go(settings));
     View fab = findViewById(R.id.create);
     fab.setVisibility(screen == rules ? View.VISIBLE : View.GONE);
     fab.setBackground(rounded(accent, 30));
@@ -100,14 +97,17 @@ abstract class Panels extends Screen {
   }
 
   void watch(Spinner input, Runnable change) {
-    int initial = input.getSelectedItemPosition();
+    int[] initial = {input.getSelectedItemPosition()};
     input.setSaveEnabled(false);
     input.setOnItemSelectedListener(
         new AdapterView.OnItemSelectedListener() {
           public void onNothingSelected(AdapterView<?> v) {}
 
           public void onItemSelected(AdapterView<?> v, View child, int index, long id) {
-            if (index != initial && input.isAttachedToWindow()) safe(change);
+            if (index != initial[0] && input.isAttachedToWindow()) {
+              initial[0] = index;
+              safe(change);
+            }
           }
         });
   }
@@ -133,7 +133,7 @@ abstract class Panels extends Screen {
     action.setCompoundDrawablePadding(dp(14));
   }
 
-  void option(CheckBox cb, int title, boolean value) {
+  void option(Switch cb, int title, boolean value) {
     add(cb);
     cb.setText(title);
     cb.setTextColor(getColor(ink));
@@ -151,7 +151,7 @@ abstract class Panels extends Screen {
             : accent;
     v.setTextColor(getColor(color));
     v.setTextSize(15);
-    if (title == save || title == R.string.simulate) {
+    if (title == R.string.simulate) {
       v.setBackground(rounded(accent, 14));
       v.setTextColor(getColor(surface));
       v.setGravity(Gravity.CENTER);

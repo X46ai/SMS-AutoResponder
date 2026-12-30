@@ -11,7 +11,7 @@
     <string name="permission_info">Sms ontvangen leest nieuwe berichten. Sms versturen is nodig voor automatische acties. De installer kan deze rechten beperken.</string>
     <string name="phone">SIM-selectie toestaan</string>
     <string name="phone_info">Telefoonstatus is nodig om SIM-kaarten te tonen en de keuze te controleren.</string>
-    <string name="risk">Iedereen kan regels activeren. Sms kan worden vervalst. Gebruik sms nooit als enige toegangscontrole of beveiliging. Elk segment kan geld kosten.</string>
+    <string name="risk">Iedereen kan regels activeren. Sms kan worden vervalst. Gebruik sms nooit als enige toegangscontrole of beveiliging. Elk sms-deel kan geld kosten.</string>
     <string name="off_warning">Uitschakelen annuleert alle wachtende automatische berichten.</string>
     <string name="on">Aan</string>
     <string name="off">Uit</string>
@@ -42,8 +42,6 @@
     <string name="runs">Uitvoeringen</string>
     <string name="last_run">Laatste uitvoering</string>
     <string name="enabled">Regel actief</string>
-    <string name="save">Opslaan</string>
-    <string name="segments">Geschat aantal segmenten</string>
     <string name="premium">Mogelijk betaald servicenummer. Deze bestemming en mogelijke extra kosten expliciet toestaan?</string>
     <string name="loop">De uitgaande tekst past bij een regel. Andere systemen kunnen een sms-lus veroorzaken. Toch opslaan?</string>
     <string name="invalid">Controleer de velden, bestemming, zoekpatroon, intervallen en limieten.</string>
@@ -58,17 +56,14 @@
     <string name="cancel_send">Bericht annuleren</string>
     <string name="retry">Handmatig opnieuw proberen</string>
     <string name="retry_warning">Hierdoor kunnen berichten of al verzonden delen dubbel worden verstuurd. Er kunnen kosten ontstaan. Doorgaan?</string>
-    <string name="first">Alleen eerste passende regel</string>
     <string name="auto_retry">Veilige tijdelijke fouten opnieuw proberen</string>
     <string name="attempts">Maximumaantal pogingen (1–10)</string>
     <string name="delays">Wachttijd vóór poging %1$d (min)</string>
-    <string name="minute">Segmenten per minuut (1–60)</string>
-    <string name="hour">Segmenten per uur (maximaal 500)</string>
-    <string name="day">Segmenten per 24 uur (maximaal 2000)</string>
+    <string name="minute">SMS delen per minuut (1–60)</string>
+    <string name="hour">SMS delen per uur (maximaal 500)</string>
+    <string name="day">SMS delen per 24 uur (maximaal 2000)</string>
     <string name="logging">Logboek bijhouden</string>
     <string name="content">Inhoud en afzender van overeenkomsten bewaren</string>
-    <string name="days">Bewaartermijn in dagen (1–365)</string>
-    <string name="records">Maximumaantal logregels (1–100000)</string>
     <string name="theme">Thema</string>
     <string name="defaults">Standaard voor nieuwe regels</string>
     <string name="direct">Verwerken vóór eerste ontgrendeling</string>
@@ -76,10 +71,8 @@
     <string name="clear">Logboek wissen</string>
     <string name="erase">Alle appgegevens wissen</string>
     <string name="export_rules">JSON exporteren</string>
-    <string name="export_log">JSON met logboek exporteren</string>
     <string name="import_rules">JSON importeren</string>
     <string name="sensitive_file">Dit bestand bevat privégegevens. Kies een vertrouwde lokale map.</string>
-    <string name="review">Controleer de import. Automatisering stopt en wachtende acties vervallen. Nieuwe regels blijven uit. Controleer SIM en nummer vóór activering.</string>
     <string name="add">Unieke regels toevoegen</string>
     <string name="replace">Regels vervangen</string>
     <string name="done">Voltooid</string>
@@ -96,9 +89,7 @@
     <string name="pending">Openstaande berichten</string>
     <string name="limitations">Open de app na geforceerd stoppen. Rechten kunnen vervallen. Android kan pogingen en sms vóór ontgrendeling uitstellen. Controleer bij gemiste berichten achtergrondbeperkingen en automatisch starten op Samsung, Xiaomi, Oppo, OnePlus of Huawei. Aflevering hangt af van het netwerk.</string>
     <string name="privacy">MIT-licentie · Offline Java-app. Geen internet, analyse of tracking. Regels en activiteit blijven lokaal. Inkomende tekst wordt tijdelijk verwerkt tenzij inhoudslogging aanstaat. Android en de provider kunnen sms-gegevens bewaren. U beheert zelf geëxporteerde bestanden.</string>
-    <string name="status">Status</string>
     <string name="available">Beschikbaar</string>
-    <string name="missing">Machtiging ontbreekt</string>
     <string name="unconfigured">Niet ingesteld</string>
     <string name="unknown">Onbekend</string>
     <string name="restriction">Mogelijke systeembeperking</string>
@@ -163,5 +154,17 @@
         <item>Aflevering mislukt</item>
     </string-array>
     <string name="simulated_sim">Beschikbare SIM-ID simuleren (optioneel)</string>
-    <string name="theme_value">%1$s · %2$s</string>
+    <string name="segments">SMS delen</string>
+    <string name="days">Bewaartermijn in dagen</string>
+    <string name="first">Alleen eerste passende regel uitvoeren</string>
+    <string name="sms_single">%1$d/%2$d</string>
+    <string name="sms_multi">%1$d/%2$d  SMS ×%3$d</string>
+    <string name="permission_missing">%1$s · Machtiging geven</string>
+    <string name="unused_apps">App beheren indien ongebruikt</string>
+    <string name="battery_menu">Batterijoptimalisatie aanpassen</string>
+    <string name="doze_info">De wachttijd tussen activaties werkt ook in rust. Batterijoptimalisatie kan herhaalpogingen uitstellen als je telefoon in rust is. Je kunt dit aanpassen in Android.</string>
+    <string name="components">Kies onderdelen</string>
+    <string name="review">Automatisering stopt en wachtende acties vervallen. Controleer nummers en SIM-kaarten.</string>
+    <string name="restore_states">Actieve regels herstellen? Controleer bestemmingen en kosten voordat je automatisering inschakelt.</string>
+    <string name="discard_invalid">De regel is onvolledig of ongeldig. Teruggaan en alleen de laatste geldige versie bewaren?</string>
 </resources>

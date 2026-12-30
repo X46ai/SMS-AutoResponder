@@ -14,10 +14,9 @@ public record Options(
     int day,
     boolean logging,
     boolean content,
-    int retention,
-    int records) {
+    int retention) {
   public static final Options DEFAULT =
-      new Options(false, 0, false, -1, 0, true, 4, "1,5,15", 5, 30, 100, true, false, 30, 10000);
+      new Options(false, 0, false, -1, 0, true, 4, "1,5,15", 5, 30, 100, true, false, 31);
 
   public Options {
     if (mode < 0
@@ -34,9 +33,6 @@ public record Options(
         || day < hour
         || day > 2000
         || retention < 1
-        || retention > 365
-        || records < 1
-        || records > 100000
         || delays.length() > 64) throw new IllegalArgumentException();
     String[] parts = delays.split(",", -1);
     if (parts.length < attempts - 1 || parts.length > 9) throw new IllegalArgumentException();

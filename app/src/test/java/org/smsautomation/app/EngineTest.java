@@ -110,8 +110,7 @@ public class EngineTest {
   public void first() {
     Engine e =
         new Engine(
-            new Options(
-                true, 0, false, -1, 0, true, 4, "1,5,15", 5, 30, 100, true, false, 30, 10000),
+            new Options(true, 0, false, -1, 0, true, 4, "1,5,15", 5, 30, 100, true, false, 30),
             "",
             "alarm actief");
     assertEquals(OFF, e.check(alarm().changed(false, 0), 0));
@@ -148,7 +147,7 @@ public class EngineTest {
         IllegalArgumentException.class,
         () ->
             new Options(
-                false, 0, false, -1, 0, true, 4, "1,5,15", 500, 600, 3000, true, false, 30, 10000));
+                false, 0, false, -1, 0, true, 4, "1,5,15", 500, 600, 3000, true, false, 30));
   }
 
   @Test
@@ -187,8 +186,17 @@ public class EngineTest {
             + Codec.encode(alarm())
             + "]}";
     assertEquals(Options.DEFAULT, Codec.parse(raw).options());
+    assertEquals(31, Options.DEFAULT.retention());
+    String legacy =
+        raw.substring(0, raw.length() - 1)
+            + """
+            ,"log":[{"ts":"10","kind":"SENT","name":"Alarm","dest":"123","status":"SENT","error":"","attempt":"1"}]}
+            """;
+    assertEquals(1, Codec.parse(legacy).select(4).log().size());
+    assertThrows(Exception.class, () -> Codec.parse(legacy.replace("SENT", "INVALID")));
+    assertEquals(730, Codec.parse(raw.replace("31", "730")).options().retention());
     assertEquals(alarm().changed(false, 2), Codec.parse(raw).rules().get(0));
-    assertThrows(Exception.class, () -> Codec.parse(raw.replace("\"schema\":1", "\"schema\":2")));
+    assertThrows(Exception.class, () -> Codec.parse(raw.replace("\"schema\":1", "\"schema\":3")));
     assertThrows(
         Exception.class, () -> Codec.parse(raw.replace("\"minute\":5", "\"minute\":\"5\"")));
     assertThrows(Exception.class, () -> Codec.parse(raw.replace("ALARM ACTIEF", "")));

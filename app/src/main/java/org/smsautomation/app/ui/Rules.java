@@ -22,6 +22,8 @@ abstract class Rules extends Panels {
 
   abstract void render();
 
+  abstract void warnDelay();
+
   void pages(long total) {
     if (total == 0) {
       card();
@@ -157,38 +159,49 @@ abstract class Rules extends Panels {
             return super.performAccessibilityAction(v, action, args);
           }
         });
+    panel.setTag(id);
     panel.setOnLongClickListener(
-        v ->
-            v.startDragAndDrop(
-                android.content.ClipData.newPlainText("", ""),
-                new View.DragShadowBuilder(header),
-                Long.valueOf(id),
-                0));
-    panel.setOnDragListener(
+        v -> {
+          boolean started =
+              v.startDragAndDrop(
+                  android.content.ClipData.newPlainText("", ""),
+                  new View.DragShadowBuilder(panel),
+                  panel,
+                  0);
+          if (started) v.setAlpha(0f);
+          return started;
+        });
+    page.setOnDragListener(
         (v, e) -> {
-          if (!(e.getLocalState() instanceof Long source)) return false;
-          switch (e.getAction()) {
-            case DragEvent.ACTION_DRAG_ENTERED:
-              if (source != id) v.setForeground(rounded(mint, 14));
-              break;
-            case DragEvent.ACTION_DRAG_LOCATION:
-              if (v.getForeground() != null) v.getForeground().setAlpha(100);
-              int[] pos = new int[2];
-              v.getLocationOnScreen(pos);
-              ScrollView scroll = findViewById(R.id.scroll);
-              int y = pos[1] + (int) e.getY();
-              scroll.getLocationOnScreen(pos);
-              if (y < pos[1] + dp(60)) scroll.scrollBy(0, -dp(12));
-              if (y > pos[1] + scroll.getHeight() - dp(60)) scroll.scrollBy(0, dp(12));
-              break;
-            case DragEvent.ACTION_DROP:
-              if (source != id) panel.post(() -> safe(() -> moveRule(source, index)));
-              break;
-            case DragEvent.ACTION_DRAG_EXITED:
-            case DragEvent.ACTION_DRAG_ENDED:
-              v.setForeground(null);
-              break;
-          }
+          if (!(e.getLocalState() instanceof LinearLayout source) || source.getParent() != page)
+            return false;
+          if (e.getAction() == DragEvent.ACTION_DRAG_LOCATION) {
+            ScrollView scroll = findViewById(R.id.scroll);
+            float y = e.getY() - scroll.getScrollY();
+            if (y < dp(55)) scroll.scrollBy(0, -dp(12));
+            if (y > scroll.getHeight() - dp(55)) scroll.scrollBy(0, dp(12));
+            int from = page.indexOfChild(source);
+            for (int i = 1; i < page.getChildCount(); i++) {
+              View child = page.getChildAt(i);
+              if (!(child.getTag() instanceof Long) || child == source) continue;
+              if (e.getY() >= child.getTop() && e.getY() < child.getBottom()) {
+                int direction = Integer.signum(i - from);
+                if ((e.getY() - child.getTop() - child.getHeight() / 2f) * direction < 0) break;
+                android.transition.ChangeBounds change = new android.transition.ChangeBounds();
+                change.excludeTarget(source, true);
+                change.setDuration(145);
+                android.transition.TransitionManager.beginDelayedTransition(page, change);
+                page.removeView(source);
+                page.addView(source, i);
+                break;
+              }
+            }
+          } else if (e.getAction() == DragEvent.ACTION_DROP) {
+            int target = offset + page.indexOfChild(source) - 1;
+            long key = (Long) source.getTag();
+            page.post(() -> safe(() -> moveRule(key, target)));
+          } else if (e.getAction() == DragEvent.ACTION_DRAG_ENDED && !e.getResult())
+            page.post(this::render);
           return true;
         });
   }
@@ -210,7 +223,10 @@ abstract class Rules extends Panels {
             if (r.priority() != i) s.save(key, r.changed(r.active(), i));
           }
         });
+    ScrollView scroll = findViewById(R.id.scroll);
+    int position = scroll.getScrollY();
     render();
+    scroll.post(() -> scroll.scrollTo(0, position));
   }
 
   void persist(long id, Rule r) {
@@ -233,6 +249,19 @@ abstract class Rules extends Panels {
     return false;
   }
 
+  java.util.function.Consumer<Runnable> finishEdit;
+  boolean restoring;
+
+  @Override
+  protected void onRestoreInstanceState(android.os.Bundle state) {
+    restoring = true;
+    try {
+      super.onRestoreInstanceState(state);
+    } finally {
+      restoring = false;
+    }
+  }
+
   void editor() {
     Rule r =
         editing == 0
@@ -241,7 +270,7 @@ abstract class Rules extends Panels {
     long id = duplicateMode ? 0 : editing;
     section(general, ic_tree);
     EditText title = field(name, r == null ? "" : r.name());
-    CheckBox live = check(enabled, r != null && !duplicateMode && r.active());
+    Switch live = check(enabled, r != null && !duplicateMode && r.active());
     EditText order =
         field(
             priority,
@@ -249,68 +278,140 @@ abstract class Rules extends Panels {
     section(if_label, ic_search);
     EditText term = field(query, r == null ? "" : r.query());
     Spinner mode = select(method, array(R.array.methods), r == null ? o.mode() : r.mode());
-    CheckBox exact = check(sensitive, r == null ? o.sensitive() : r.sensitive());
+    Switch exact = check(sensitive, r == null ? o.sensitive() : r.sensitive());
     EditText from = field(sender, r == null ? "" : r.sender());
     section(then_label, ic_plane);
     EditText dest = field(number, r == null ? "" : r.number());
     EditText msg = field(body, r == null ? "" : r.body());
-    Sims subscription = new Sims(r == null ? o.sim() : r.sim());
-    button(
-        segments,
-        () ->
-            new android.app.AlertDialog.Builder(this)
-                .setMessage(
-                    t(segments)
-                        + " · "
-                        + radio.estimate(subscription.id(), msg.getText().toString()))
-                .setPositiveButton(android.R.string.ok, null)
-                .show());
+    TextView counter = messageCounter;
+    int selected = r == null ? o.sim() : r.sim();
+    Sims subscription =
+        radio.has(android.Manifest.permission.READ_PHONE_STATE) ? new Sims(selected) : null;
     section(delivery, ic_clock);
     EditText delay = field(cooldown, r == null ? o.cooldown() : r.cooldown());
-    button(
-        save,
-        () -> {
-          String search = term.getText().toString(),
-              phone = Rule.normalize(dest.getText().toString());
-          if (!phone.matches("\\+?[0-9]{2,15}")) {
-            dest.setError(t(bad_number));
-            dest.requestFocus();
-            return;
-          }
-          if (search.trim().isEmpty()) {
-            term.setError(t(invalid));
-            return;
-          }
-          if (mode.getSelectedItemPosition() == 4)
-            try {
-              new SafeRegex(search, exact.isChecked());
-            } catch (IllegalArgumentException ex) {
-              term.setError(t(bad_regex));
-              return;
-            }
-          Rule candidate =
+    TextView size = counter;
+    class AutoSave {
+      Rule previous = id == 0 ? null : r;
+      long key = id;
+      String approved = r != null && r.active() && r.premium() ? r.number() : "";
+      Rule candidate;
+      boolean pending;
+
+      void update() {
+        int[] length =
+            android.telephony.SmsMessage.calculateLength(msg.getText().toString(), false);
+        int parts = Math.max(1, length[0]);
+        int capacity = length[1] + length[2];
+        size.setText(
+            parts > 1
+                ? getString(sms_multi, length[1], capacity, parts)
+                : getString(sms_single, length[1], Math.max(1, capacity)));
+        String phone = Rule.normalize(dest.getText().toString());
+        String search = term.getText().toString();
+        String label = title.getText().toString().trim();
+        boolean risky = Rule.risk(phone) && !phone.equals(approved);
+        try {
+          candidate =
               new Rule(
-                  title.getText().toString().trim(),
+                  label,
                   search,
                   phone,
                   msg.getText().toString(),
-                  live.isChecked(),
+                  live.isChecked() && !risky,
                   mode.getSelectedItemPosition(),
                   exact.isChecked(),
                   number(order),
                   from.getText().toString().trim(),
-                  subscription.id(),
+                  subscription == null ? selected : subscription.id(),
                   number(delay),
                   Rule.risk(phone));
-          Runnable commit = () -> persist(id, candidate);
-          Runnable verify =
+        } catch (IllegalArgumentException ex) {
+          candidate = null;
+
+          return;
+        }
+        // Never dispatch to a partially typed destination while editing a live rule.
+        if (!candidate.equals(previous) && candidate.active()) pending = true;
+        Rule next = pending ? candidate.changed(false, candidate.priority()) : candidate;
+        if (!next.equals(previous)) {
+
+          s.tx(
               () -> {
-                if (loop(candidate, id)) confirm(t(R.string.loop), commit);
-                else commit.run();
-              };
-          if (candidate.premium()) confirm(phone + "\n" + t(premium), verify);
-          else verify.run();
-        });
+                if (key != 0) s.cancelRule(key);
+                s.save(key, next);
+                if (key == 0) key = s.id();
+              });
+          previous = next;
+          editing = key;
+          duplicateMode = false;
+        }
+      }
+
+      void leave(Runnable done) {
+        update();
+        if (candidate == null) {
+          String hint =
+              !Rule.normalize(dest.getText().toString()).matches("[+]?[0-9]{2,15}")
+                  ? t(bad_number)
+                  : "";
+          if (mode.getSelectedItemPosition() == 4) {
+            try {
+              new SafeRegex(term.getText().toString(), exact.isChecked());
+            } catch (IllegalArgumentException ex) {
+              hint = t(bad_regex);
+            }
+          }
+          confirm((hint.isEmpty() ? "" : hint + "\n") + t(discard_invalid), done);
+          return;
+        }
+        Runnable finish =
+            () -> {
+              Runnable commit =
+                  () ->
+                      safe(
+                          () -> {
+                            if (pending && candidate.active()) s.tx(() -> s.save(key, candidate));
+                            done.run();
+                            if (candidate.cooldown() >= 60
+                                && candidate.cooldown()
+                                    != (r == null ? o.cooldown() : r.cooldown())) warnDelay();
+                          });
+              if (pending && candidate.active() && loop(candidate, key))
+                confirm(t(R.string.loop), commit);
+              else commit.run();
+            };
+        if (live.isChecked() && !candidate.active()) {
+          confirm(
+              candidate.number() + "\n" + t(premium),
+              () -> {
+                approved = candidate.number();
+                update();
+                finish.run();
+              });
+        } else finish.run();
+      }
+    }
+    AutoSave auto = new AutoSave();
+    Runnable update = () -> safe(auto::update);
+    finishEdit = done -> safe(() -> auto.leave(done));
+    android.text.TextWatcher watcher =
+        new android.text.TextWatcher() {
+          public void beforeTextChanged(CharSequence t, int a, int b, int c) {}
+
+          public void onTextChanged(CharSequence t, int a, int b, int c) {}
+
+          public void afterTextChanged(android.text.Editable t) {
+            if (!restoring) update.run();
+          }
+        };
+    for (EditText f : new EditText[] {title, term, dest, msg, order, from, delay})
+      f.addTextChangedListener(watcher);
+    live.setOnClickListener(v -> update.run());
+    exact.setOnClickListener(v -> update.run());
+    watch(mode, update);
+    if (subscription != null) watch(subscription.input, update);
+    if (r != null) update.run();
+    else size.setText(getString(sms_single, 0, 160));
     if (id != 0) {
       card();
       button(duplicate, () -> openRule(id, true));

@@ -384,15 +384,7 @@ public final class Store extends SQLiteOpenHelper {
   public void maintain() {
     Options o = options();
     long now = System.currentTimeMillis();
-    sql(
-        "DELETE FROM "
-            + history()
-            + " WHERE ts<? OR id <= (SELECT id FROM "
-            + history()
-            + " ORDER BY id DESC LIMIT"
-            + " 1 OFFSET ?)",
-        now - o.retention() * 86400000L,
-        o.records());
+    sql("DELETE FROM " + history() + " WHERE ts<?", now - o.retention() * 86400000L);
     sql("DELETE FROM received_events WHERE body IS NULL AND ts<?", tick() - 120000);
     sql("DELETE FROM rate_events WHERE ts<?", tick() - 86400000);
     sql(

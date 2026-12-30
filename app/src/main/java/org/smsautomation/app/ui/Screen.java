@@ -170,16 +170,31 @@ abstract class Screen extends Activity {
     return b;
   }
 
-  CheckBox check(int label, boolean initial) {
-    CheckBox b = add(new CheckBox(this));
+  Switch check(int label, boolean initial) {
+    Switch b = add(new Switch(this));
     b.setMinHeight(dp(48));
     b.setText(label);
     b.setChecked(initial);
     return b;
   }
 
+  TextView messageCounter;
+
   EditText field(int label, Object value) {
-    TextView title = text(t(label));
+    TextView title;
+    if (label == R.string.body) {
+      LinearLayout parent = box;
+      box = add(new LinearLayout(this));
+      title = new TextView(this);
+      title.setText(label);
+      title.setTextSize(16);
+      box.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+      messageCounter = new TextView(this);
+      messageCounter.setTextColor(getColor(R.color.accent));
+      messageCounter.setPadding(0, dp(6), 0, dp(6));
+      box.addView(messageCounter);
+      box = parent;
+    } else title = text(t(label));
     EditText e = add(new EditText(this));
     title.setLabelFor(e.getId());
     e.setMinHeight(dp(48));

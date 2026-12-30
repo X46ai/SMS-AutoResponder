@@ -56,7 +56,8 @@ public final class MainActivity extends Rules {
   @Override
   public void onResume() {
     super.onResume();
-    if ((screen == app_name || screen == log || screen == queue) && s != null) render();
+    if ((screen == app_name || screen == log || screen == queue || screen == diagnostics)
+        && s != null) render();
   }
 
   @Override
@@ -80,6 +81,11 @@ public final class MainActivity extends Rules {
   }
 
   private void backPage() {
+    if (finishEdit != null) finishEdit.accept(this::popPage);
+    else popPage();
+  }
+
+  private void popPage() {
     if (screen == app_name) finish();
     else {
       screen = trail.isEmpty() ? app_name : trail.remove(trail.size() - 1);
@@ -105,6 +111,7 @@ public final class MainActivity extends Rules {
           o = s.options();
           s.maintain();
           if (s.enabled() && !radio.allowed()) s.enable(false);
+          finishEdit = null;
           serial = 0;
           page.removeAllViews();
           chrome(screen);
@@ -118,7 +125,7 @@ public final class MainActivity extends Rules {
           else if (screen == log) history();
           else if (screen == diagnostics) systemInfo();
           else if (screen == about) {
-            section(app_name, ic_bubble);
+            section(app_name, R.drawable.icon);
             line(version, appVersion());
             card();
             text(t(privacy));
@@ -186,17 +193,6 @@ public final class MainActivity extends Rules {
                         render();
                       });
                 }));
-    if (screen != app_name)
-      line(
-          status,
-          t(
-              !radio.allowed()
-                  ? missing
-                  : !s.enabled()
-                      ? off
-                      : s.count("SELECT count(*) FROM rules WHERE active=1") == 0
-                          ? unconfigured
-                          : on));
   }
 
   private void dashboard() {
@@ -336,10 +332,67 @@ public final class MainActivity extends Rules {
     section(tools, ic_tree);
     link(test, ic_plane);
     link(queue, ic_clock);
-    section(app_name, ic_bubble);
+    section(app_name, R.drawable.icon);
     link(settings, ic_gear);
     link(diagnostics, ic_search);
     link(about, ic_info);
+  }
+
+  private void permissionLine(int title, String permission) {
+    if (radio.has(permission)) {
+      line(title, t(available));
+      return;
+    }
+    button(
+            title,
+            () -> {
+              if (prefs.getBoolean(permission, false)
+                  && !shouldShowRequestPermissionRationale(permission)) appSettings();
+              else {
+                prefs.edit().putBoolean(permission, true).apply();
+                requestPermissions(new String[] {permission}, 12);
+              }
+            })
+        .setText(getString(permission_missing, t(title)));
+  }
+
+  private void appSettings() {
+    startActivity(
+        new Intent(
+            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            android.net.Uri.parse("package:" + getPackageName())));
+  }
+
+  private void unused() {
+    if (Build.VERSION.SDK_INT >= 30) {
+      try {
+        startActivity(
+            new Intent(
+                Intent.ACTION_AUTO_REVOKE_PERMISSIONS,
+                android.net.Uri.parse("package:" + getPackageName())));
+        return;
+      } catch (ActivityNotFoundException | SecurityException ignored) {
+      }
+    }
+    appSettings();
+  }
+
+  void batterySettings() {
+    try {
+      startActivity(
+          new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+    } catch (ActivityNotFoundException | SecurityException e) {
+      appSettings();
+    }
+  }
+
+  void warnDelay() {
+    if (!getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()))
+      new AlertDialog.Builder(this)
+          .setMessage(doze_info)
+          .setPositiveButton(battery_menu, (d, i) -> batterySettings())
+          .setNegativeButton(android.R.string.cancel, null)
+          .show();
   }
 
   private void systemInfo() {
@@ -347,15 +400,17 @@ public final class MainActivity extends Rules {
     line(platform, Build.VERSION.RELEASE + " / " + Build.VERSION.SDK_INT);
     line(version, appVersion());
     section(permissions, ic_tick);
-    line(inbound, t(radio.has(Manifest.permission.RECEIVE_SMS) ? available : missing));
-    line(outbound, t(radio.has(Manifest.permission.SEND_SMS) ? available : missing));
-    line(sim, t(radio.has(Manifest.permission.READ_PHONE_STATE) ? available : missing));
+    permissionLine(inbound, Manifest.permission.RECEIVE_SMS);
+    permissionLine(outbound, Manifest.permission.SEND_SMS);
+    permissionLine(sim, Manifest.permission.READ_PHONE_STATE);
+    button(unused_apps, this::unused);
     line(automation, yes(s.enabled()));
     line(active, s.count("SELECT count(*) FROM rules WHERE active=1"));
     line(inactive, s.count("SELECT count(*) FROM rules WHERE active=0"));
     section(sim, ic_bubble);
     line(support, t(radio.supported() ? available : restriction));
-    line(sim, radio.sims().isEmpty() ? t(unknown) : radio.sims().values());
+    if (radio.has(Manifest.permission.READ_PHONE_STATE))
+      line(sim, radio.sims().isEmpty() ? t(unknown) : radio.sims().values());
     int sub = radio.resolve(-1);
     line(default_sim, sub < 0 ? t(unconfigured) : "#" + sub);
     line(
@@ -363,6 +418,7 @@ public final class MainActivity extends Rules {
         yes(
             !getSystemService(PowerManager.class)
                 .isIgnoringBatteryOptimizations(getPackageName())));
+    button(battery_menu, this::batterySettings);
     line(direct, yes(Store.direct(this)));
     line(unlocked, yes(Store.unlocked(this)));
     section(recent, ic_clock);
@@ -433,14 +489,27 @@ public final class MainActivity extends Rules {
   private void preferences() {
     section(general, ic_gear);
     toggle();
-    CheckBox firstBox = check(first, o.first());
-    int themeIndex = prefs.getInt("theme", 0);
-    Button themeButton = button(theme, () -> setMode((themeIndex + 1) % 3));
-    themeButton.setText(getString(theme_value, t(theme), array(R.array.themes)[themeIndex]));
+    Switch boot = check(direct, Store.direct(this));
+    boot.setOnClickListener(
+        v -> {
+          boolean early = boot.isChecked();
+          boot.setChecked(!early);
+          Runnable move =
+              () -> {
+                try {
+                  Store.move(this, early);
+                } finally {
+                  redrawSettings();
+                }
+              };
+          if (early) confirm(t(direct_info), move);
+          else safe(move);
+        });
+    Switch firstBox = check(first, o.first());
     section(defaults, ic_tree);
     Spinner methodInput = select(method, array(R.array.methods), o.mode());
-    CheckBox exact = check(sensitive, o.sensitive());
-    Sims subs = new Sims(o.sim());
+    Switch exact = check(sensitive, o.sensitive());
+    Sims subs = radio.has(Manifest.permission.READ_PHONE_STATE) ? new Sims(o.sim()) : null;
     if (!radio.has(Manifest.permission.READ_PHONE_STATE))
       button(
           phone,
@@ -449,17 +518,13 @@ public final class MainActivity extends Rules {
                   t(phone_info),
                   () ->
                       requestPermissions(new String[] {Manifest.permission.READ_PHONE_STATE}, 2)));
-    int[] n = {
-      o.cooldown(), o.attempts(), o.minute(), o.hour(), o.day(), o.retention(), o.records()
-    };
+    int[] n = {o.cooldown(), o.attempts(), o.minute(), o.hour(), o.day(), o.retention()};
     int[] intervals = new int[9];
     String[] original = o.delays().split(",");
     for (int i = 0; i < intervals.length; i++)
       intervals[i] = Integer.parseInt(original[Math.min(i, original.length - 1)].trim());
 
-    CheckBox retryBox = new CheckBox(this),
-        enabledLog = new CheckBox(this),
-        full = new CheckBox(this);
+    Switch retryBox = new Switch(this), enabledLog = new Switch(this), full = new Switch(this);
     Runnable apply =
         () -> {
           try {
@@ -471,7 +536,7 @@ public final class MainActivity extends Rules {
                     firstBox.isChecked(),
                     methodInput.getSelectedItemPosition(),
                     exact.isChecked(),
-                    subs.id(),
+                    subs == null ? o.sim() : subs.id(),
                     n[0],
                     retryBox.isChecked(),
                     n[1],
@@ -481,8 +546,7 @@ public final class MainActivity extends Rules {
                     n[4],
                     enabledLog.isChecked(),
                     full.isChecked(),
-                    n[5],
-                    n[6]);
+                    n[5]);
             s.tx(
                 () -> {
                   s.set(changed);
@@ -506,6 +570,7 @@ public final class MainActivity extends Rules {
         v -> {
           n[0] = v;
           apply.run();
+          if (v >= 60 && v != o.cooldown()) warnDelay();
         });
     section(delivery, ic_plane);
     option(retryBox, auto_retry, o.retry());
@@ -529,6 +594,7 @@ public final class MainActivity extends Rules {
             v -> {
               intervals[index] = v;
               apply.run();
+              warnDelay();
             });
       }
     }
@@ -568,43 +634,21 @@ public final class MainActivity extends Rules {
         days,
         n[5],
         1,
-        365,
+        Integer.MAX_VALUE,
         v -> {
           n[5] = v;
           apply.run();
         });
-    setting(
-        records,
-        n[6],
-        1,
-        100000,
-        v -> {
-          n[6] = v;
-          apply.run();
-        });
-    for (CheckBox cb : new CheckBox[] {firstBox, exact, retryBox, enabledLog, full})
-      cb.setOnClickListener(v -> safe(apply));
+    for (Switch cb : new Switch[] {firstBox, exact, retryBox, enabledLog, full})
+      cb.setOnClickListener(
+          v -> {
+            safe(apply);
+            if (cb == retryBox && cb.isChecked()) warnDelay();
+          });
     watch(methodInput, apply);
-    watch(subs.input, apply);
+    if (subs != null) watch(subs.input, apply);
     section(files, ic_bubble);
-    CheckBox boot = check(direct, Store.direct(this));
-    boot.setOnClickListener(
-        v -> {
-          boolean early = boot.isChecked();
-          boot.setChecked(!early);
-          Runnable move =
-              () -> {
-                try {
-                  Store.move(this, early);
-                } finally {
-                  redrawSettings();
-                }
-              };
-          if (early) confirm(t(direct_info), move);
-          else safe(move);
-        });
-    button(export_rules, () -> exportFile(false));
-    button(export_log, () -> exportFile(true));
+    button(export_rules, () -> chooseParts(7, this::exportFile));
     button(
         import_rules,
         () ->
@@ -627,7 +671,7 @@ public final class MainActivity extends Rules {
                 }));
   }
 
-  private void exportFile(boolean withLog) {
+  private void exportFile(int mask) {
     confirm(
         t(sensitive_file),
         () ->
@@ -637,7 +681,7 @@ public final class MainActivity extends Rules {
                     .setType("application/json")
                     .putExtra(Intent.EXTRA_LOCAL_ONLY, true)
                     .putExtra(Intent.EXTRA_TITLE, "sms-autoresponder.json"),
-                withLog ? 5 : 4));
+                100 + mask));
   }
 
   @Override
@@ -652,11 +696,11 @@ public final class MainActivity extends Rules {
                     Codec.Import source = Backup.read(input);
                     runOnUiThread(() -> reviewImport(source));
                   }
-                } else if (request == 4 || request == 5) {
+                } else if (request > 100 && request <= 107) {
                   try (OutputStream output =
                       getContentResolver().openOutputStream(data.getData(), "wt")) {
                     synchronized (Store.class) {
-                      Backup.write(Store.get(this), output, request == 5);
+                      Backup.write(Store.get(this), output, request - 100);
                     }
                   }
                   runOnUiThread(() -> toast(done));
@@ -668,64 +712,133 @@ public final class MainActivity extends Rules {
         .start();
   }
 
+  private void chooseParts(int available, java.util.function.IntConsumer done) {
+    int[] mask = {available};
+    List<String> names = new ArrayList<>();
+    List<Integer> bits = new ArrayList<>();
+    for (int bit : new int[] {1, 2, 4})
+      if ((available & bit) != 0) {
+        names.add(t(bit == 1 ? rules : bit == 2 ? settings : log));
+        bits.add(bit);
+      }
+    boolean[] selected = new boolean[bits.size()];
+    Arrays.fill(selected, true);
+    AlertDialog dialog =
+        new AlertDialog.Builder(this)
+            .setTitle(components)
+            .setMultiChoiceItems(
+                names.toArray(new String[0]),
+                selected,
+                (d, i, on) -> {
+                  if (on) mask[0] |= bits.get(i);
+                  else mask[0] &= ~bits.get(i);
+                  ((AlertDialog) d)
+                      .getButton(DialogInterface.BUTTON_POSITIVE)
+                      .setEnabled(mask[0] != 0);
+                })
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(positive, (d, i) -> safe(() -> done.accept(mask[0])))
+            .show();
+  }
+
   private void reviewImport(Codec.Import source) {
     if (isFinishing() || isDestroyed()) return;
-    Options config = source.options();
-    StringBuilder message = new StringBuilder(t(review));
-    message
-        .append("\n\n")
-        .append(t(limits))
-        .append("\n")
-        .append(t(minute))
-        .append(" · ")
-        .append(config.minute())
-        .append("\n")
-        .append(t(hour))
-        .append(" · ")
-        .append(config.hour())
-        .append("\n")
-        .append(t(day))
-        .append(" · ")
-        .append(config.day())
-        .append("\n")
-        .append(t(logging))
-        .append(" · ")
-        .append(yes(config.logging()))
-        .append("\n")
-        .append(t(content))
-        .append(" · ")
-        .append(yes(config.content()));
-    for (Rule r : source.rules())
-      message
-          .append("\n\n")
-          .append(r.name())
-          .append(" · ")
-          .append(r.query())
-          .append("\n")
-          .append(r.number())
-          .append(" → ")
-          .append(r.body());
-    new AlertDialog.Builder(this)
-        .setMessage(message)
-        .setNegativeButton(android.R.string.cancel, null)
-        .setPositiveButton(
-            R.string.add,
-            (a, i) ->
-                safe(
-                    () -> {
-                      Backup.apply(s, source, false);
-                      go(rules);
-                    }))
-        .setNeutralButton(
-            replace,
-            (a, i) ->
-                confirm(
-                    t(replace) + "?",
-                    () -> {
-                      Backup.apply(s, source, true);
-                      go(rules);
-                    }))
-        .show();
+    chooseParts(
+        source.mask(),
+        mask -> {
+          Codec.Import selection = source.select(mask);
+          StringBuilder message = new StringBuilder(t(mask == 4 ? log : review));
+          if ((mask & 1) != 0)
+            for (Rule r : selection.rules())
+              message
+                  .append("\n\n")
+                  .append(r.name())
+                  .append(" · ")
+                  .append(r.query())
+                  .append("\n")
+                  .append(r.number())
+                  .append(" → ")
+                  .append(r.body());
+          if ((mask & 2) != 0) {
+            Options cfg = selection.options();
+            message
+                .append("\n\n")
+                .append(t(limits))
+                .append("\n")
+                .append(cfg.minute())
+                .append(" / ")
+                .append(cfg.hour())
+                .append(" / ")
+                .append(cfg.day())
+                .append("\n")
+                .append(t(content))
+                .append(" · ")
+                .append(yes(cfg.content()));
+            if (selection.ui() != null && selection.ui().direct())
+              message.append("\n").append(t(direct_info));
+          }
+          if ((mask & 4) != 0)
+            message
+                .append("\n\n")
+                .append(t(log))
+                .append(" · ")
+                .append(selection.log().size())
+                .append(" + ")
+                .append(selection.transcript().size());
+          AlertDialog.Builder b =
+              new AlertDialog.Builder(this)
+                  .setMessage(message)
+                  .setNegativeButton(android.R.string.cancel, null);
+          if ((mask & 5) != 0)
+            b.setPositiveButton(add, (d, i) -> safe(() -> restore(selection, false, false)));
+          b.setNeutralButton(
+                  replace,
+                  (d, i) -> {
+                    if ((mask & 1) != 0 && selection.rules().stream().anyMatch(Rule::active)) {
+                      new AlertDialog.Builder(this)
+                          .setMessage(restore_states)
+                          .setPositiveButton(
+                              positive, (x, y) -> safe(() -> restore(selection, true, true)))
+                          .setNeutralButton(
+                              off, (x, y) -> safe(() -> restore(selection, true, false)))
+                          .setNegativeButton(android.R.string.cancel, null)
+                          .show();
+                    } else safe(() -> restore(selection, true, false));
+                  })
+              .show();
+        });
+  }
+
+  private void restore(Codec.Import selection, boolean replaceExisting, boolean activeRules) {
+    Codec.Preferences ui = selection.ui();
+    if (ui != null && ui.direct() != Store.direct(this)) {
+      Store.move(this, ui.direct());
+      s = Store.get(this);
+    }
+    Backup.apply(s, selection, replaceExisting, activeRules);
+    if (ui != null)
+      prefs.edit().putInt("theme", ui.theme()).putBoolean("monthly", ui.monthly()).apply();
+    Runnable finish =
+        () -> {
+          toast(done);
+          if (ui != null) recreate();
+          else render();
+        };
+    if (ui != null && ui.enabled() && radio.allowed()) {
+      new AlertDialog.Builder(this)
+          .setMessage(t(running) + "?\n" + t(risk))
+          .setNegativeButton(off, (d, i) -> finish.run())
+          .setPositiveButton(
+              on,
+              (d, i) ->
+                  safe(
+                      () -> {
+                        s.enable(true);
+                        finish.run();
+                      }))
+          .setCancelable(false)
+          .show();
+    } else finish.run();
   }
 
   private void wipeLog() {
