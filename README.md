@@ -32,7 +32,7 @@ De app verstuurt alleen je vooraf ingestelde tekst. Je provider kan per sms-deel
 
 ## Goed om te weten
 
-- **Achtergrondwerking** · Na geforceerd stoppen moet je de app opnieuw openen. Controleer onder **Meer → Diagnostiek** of Android bij langdurig ongebruik machtigingen kan intrekken.
+- **Achtergrondwerking** · Android activeert de app automatisch wanneer een sms binnenkomt, ook wanneer de app gesloten is. Alleen na handmatig geforceerd stoppen via de Android-instellingen moet je de app opnieuw openen. Controleer onder **Meer → Diagnostiek** of Android bij langdurig ongebruik machtigingen kan intrekken.
 - **Na een herstart** · Verwerking vóór de eerste ontgrendeling is optioneel. Actieve regels en nummers zijn dan eerder toegankelijk voor de app. Sommige toestellen stellen sms-ontvangst alsnog uit.
 - **Back-ups** · Kies bij JSON-export en import regels, instellingen en logboek. Bewaar het bestand veilig. Het is onversleuteld en kan telefoonnummers en berichtinhoud bevatten.
 - **Veiligheid** · Afzenders en berichten kunnen worden vervalst. Gebruik een sms-regel nooit als enige beveiliging voor toegang of kritieke systemen.
